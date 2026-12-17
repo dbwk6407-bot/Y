@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2d3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GHS 경고표지">
+<meta name="description" content="혼합가스 GHS 분류·경고표지 — 오프라인 사용 가능">
+<title>GHS 혼합가스 경고표지</title>
+<script>if(top!==self)document.documentElement.classList.add("embed")</script>
+<style>
+  :root{
+    --red:#c00000; --blue:#1f4e9e; --green:#1b7f3b; --orange:#c77700;
+    --line:#d6dbe3; --bg:#f2f4f8; --card:#fff; --text:#1c2430; --muted:#5f6b7a;
+    --head:#1f2d3d; --tap:46px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    font-size:15px; line-height:1.45;
+    padding-bottom:calc(env(safe-area-inset-bottom) + 82px);
+    -webkit-text-size-adjust:100%;
+  }
+  header{
+    position:sticky; top:0; z-index:60; background:var(--head); color:#fff;
+    padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;
+    box-shadow:0 2px 8px rgba(15,23,42,.18);
+  }
+  header h1{margin:0; font-size:17px; letter-spacing:-.2px;}
+  header p{margin:2px 0 0; font-size:11px; color:#aab7c6; line-height:1.35;}
+  main{max-width:920px; margin:0 auto; padding:12px 12px 8px;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px;}
+  .card h2{margin:0 0 2px; font-size:14px;}
+  .hint{font-size:12px; color:var(--muted); margin:0 0 10px; line-height:1.5;}
+
+  /* ── 입력 행 ── */
+  .row{display:flex; gap:8px; align-items:flex-start; padding:10px 0; border-bottom:1px solid #eef1f6;}
+  .row:last-child{border-bottom:0;}
+  .no{width:22px; flex:none; text-align:center; color:var(--muted); font-size:13px; padding-top:12px;}
+  .rbody{flex:1; min-width:0;}
+  .l1{display:flex; gap:8px;}
+  input[type=text]{
+    font-family:inherit; font-size:16px; padding:10px 12px; border:1px solid var(--line);
+    border-radius:9px; background:#fff; color:var(--text); min-height:var(--tap); width:100%;
+  }
+  input[type=text]:focus{outline:2px solid #9ec1f5; outline-offset:1px; border-color:var(--blue);}
+  .name{flex:1; min-width:0;}
+  .l2{display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap;}
+  input.conc{width:118px; flex:none; text-align:right;}
+  .conc[readonly]{background:#dce8fa; font-weight:700;}
+  .conc:disabled{background:#f0f1f4; color:#98a2b3;}
+  .role{font-size:12px; color:var(--blue); font-weight:600; white-space:nowrap;}
+  .info{font-size:12px; margin-top:6px; color:var(--muted); word-break:break-word;}
+  .ok{color:var(--green);} .warn{color:var(--orange);} .err{color:var(--red);}
+  .total{font-size:13px; font-weight:700; text-align:right; margin-top:8px; color:var(--muted);}
+  .opts{margin-top:10px; font-size:12px; color:var(--muted); line-height:1.6;}
+  .optLine{display:flex; gap:8px; align-items:flex-start; font-size:13px; color:var(--text); margin-top:10px;}
+  .optLine input[type=checkbox]{width:22px; height:22px; margin:1px 0 0; flex:none;}
+  .rowbtns{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+
+  button{
+    font-family:inherit; font-size:14px; border:1px solid var(--line); background:#fff; color:var(--text);
+    border-radius:10px; padding:0 14px; min-height:var(--tap); cursor:pointer;
+  }
+  button:active{background:#e9eef6;}
+  button.primary{background:var(--red); border-color:var(--red); color:#fff; font-weight:700; font-size:15px;}
+  button.primary:active{background:#a00000;}
+  button:disabled{opacity:.55;}
+  .ghost{background:#eef1f6; border-color:#e2e7ef;}
+
+  /* ── 하단 실행 바 ── */
+  .bar{
+    position:fixed; left:0; right:0; bottom:0; z-index:70;
+    background:rgba(255,255,255,.96); backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);
+    padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);
+    display:flex; gap:8px;
+  }
+  .bar button{flex:1;}
+  .bar .sm{flex:none; width:auto;}
+
+  /* ── 결과 ── */
+  .label{border:3px solid var(--red); border-radius:10px; padding:14px; background:#fff;}
+  .label .cap{font-size:12px; color:var(--muted);}
+  .label .mix{font-weight:700; font-size:16px; margin:2px 0;}
+  .label .sig{font-size:30px; font-weight:800; margin:6px 0 2px;}
+  .pics{display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px; margin:10px 0 4px;}
+  .pic{text-align:center; font-size:11px; color:#374151;}
+  .pic img{width:100%; max-width:110px; height:auto; aspect-ratio:1/1; display:block; margin:0 auto 2px;}
+  .hlist div{font-size:14px; margin:4px 0; display:flex; gap:8px;}
+  .hlist b{flex:none; min-width:52px;}
+  .pnl{font-size:13px; margin-top:8px;}
+  .pnl .t{font-weight:700; color:var(--blue);}
+  .omitted{font-size:12px; color:var(--muted); margin-top:6px;}
+  .warnbox{background:#fff8e6; border:1px solid #f1d38a; color:#7a5200; border-radius:9px; padding:10px 12px; font-size:13px; margin-top:10px;}
+  .errbox{background:#fff1f0; border:1px solid #f5b5b0; color:#a8071a; border-radius:9px; padding:10px 12px; font-size:13px;}
+  .tblwrap{overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:6px;}
+  table{border-collapse:collapse; width:100%; font-size:12.5px; min-width:520px;}
+  th,td{border:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:top;}
+  th{background:#e7effa; position:sticky; top:0;}
+  td.y{color:var(--red); font-weight:700; white-space:nowrap;} td.n{color:var(--muted); white-space:nowrap;}
+  .calcitem{padding:8px 0; border-bottom:1px solid #eef1f6; font-size:13px;}
+  .calcitem:last-child{border-bottom:0;}
+  .calcitem .ci{font-weight:700;}
+  .calcitem ul{margin:4px 0 0 16px; padding:0; color:var(--muted); font-size:12px; word-break:break-word;}
+  .note{font-size:11.5px; color:var(--muted); line-height:1.6; margin:10px 2px 0;}
+  details summary{cursor:pointer; font-size:13px; font-weight:700; padding:4px 0;}
+  .dd{position:absolute; z-index:65; background:#fff; border:1px solid #9fb3cc; border-radius:10px;
+      box-shadow:0 8px 24px rgba(15,23,42,.18); max-height:44vh; overflow:auto; min-width:240px;}
+  .dd div{padding:12px 12px; font-size:14px; border-bottom:1px solid #f1f4f9;}
+  .dd div:active{background:#dce8fa;}
+  .dd div small{color:var(--muted);}
+  #boot{position:fixed; inset:0; z-index:200; background:#f2f4f8; display:flex; flex-direction:column;
+        align-items:center; justify-content:center; gap:14px; text-align:center; padding:24px;}
+  #boot .sp{width:34px; height:34px; border:4px solid #d5dced; border-top-color:var(--red); border-radius:50%;
+            animation:spin .9s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #boot p{font-size:13px; color:var(--muted); margin:0;}
+  /* 모바일: 성분명·농도를 한 줄에, 터치 영역 확대 */
+  .embed header{display:none}
+  .rbody{display:grid; grid-template-columns:1fr 104px; gap:4px 8px; align-items:start}
+  .l2{flex-direction:column; align-items:stretch; margin-top:0; gap:2px} input.conc{width:100%}
+  .info{grid-column:1/-1; margin-top:0}
+  .bar{padding-left:max(12px,env(safe-area-inset-left)); padding-right:max(12px,env(safe-area-inset-right))}
+  main{padding-bottom:84px}
+  @media (min-width:700px){main{max-width:1000px}.rbody{grid-template-columns:1fr 170px}.row{padding:12px 0}.bar{justify-content:center}.bar button{max-width:340px}}
+  @media print{
+    body{background:#fff; padding:0;}
+    body *{visibility:hidden;}
+    #printArea, #printArea *{visibility:visible;}
+    #printArea{position:absolute; left:0; top:0; width:100%;}
+    #printArea .label{border-width:3px;}
+    .bar, header, .tblwrap button{display:none !important;}
+  }
+  @media (min-width:700px){
+    body{font-size:15.5px;}
+    header h1{font-size:19px;}
+    main{padding:16px 16px 8px;}
+    .card{padding:18px; border-radius:14px;}
+    .label{padding:20px;}
+    .label .sig{font-size:36px;}
+    .pics{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));}
+  }
+  /* 태블릿(iPad): 글씨·터치 영역 확대 */
+  @media (min-width:560px){
+    :root{--tap:52px;}
+    body{font-size:17px;}
+    .card h2{font-size:17px;}
+    .hint,.info,.opts,.note,.omitted,.role{font-size:14px;}
+    .pnl,.optLine,.calcitem,.total{font-size:15px;}
+    .calcitem ul{font-size:13.5px;}
+    input[type=text]{font-size:17px; padding:12px 14px;}
+    button{font-size:16px;} button.primary{font-size:17px;}
+    table{font-size:14.5px;} th,td{padding:9px 10px;}
+    .hlist div{font-size:16px;}
+    .dd div{padding:14px 14px; font-size:16px;}
+    .rbody{grid-template-columns:1fr 190px;}
+    input[type=checkbox]{width:26px !important; height:26px !important;}
+  }
+  /* 태블릿 가로(넓은 화면): 입력 | 결과 2단 */
+  @media (min-width:900px){
+    main{max-width:1400px; display:grid; grid-template-columns:minmax(400px,5fr) 7fr; gap:16px; align-items:start;}
+    main>section.card{grid-column:1; grid-row:1; position:sticky; top:12px; max-height:calc(100dvh - 110px); overflow:auto; margin:0;}
+    main>#out{grid-column:2; grid-row:1 / span 2; min-width:0;}
+    main>.note{grid-column:1; grid-row:2; margin:0;}
+  }
+</style>
+</head>
+<body>
+<div id="boot"><div class="sp"></div><p>분류 엔진을 준비하는 중입니다…<br>(처음 한 번만 몇 초 걸립니다)</p></div>
+
+<header>
+  <h1 id="title">GHS 혼합가스 경고표지</h1>
+  <p id="subtitle"></p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>혼합가스 성분 입력</h2>
+    <p class="hint" id="rule"></p>
+    <div id="rows"></div>
+    <div class="total" id="total"></div>
+    <div class="optLine">
+      <input type="checkbox" id="clp">
+      <label for="clp">인화성 가스일 때 GHS04(가스 실린더) 그림문자 생략</label>
+    </div>
+    <div class="opts">
+      급성독성 환산 : 1시간 자료 가스·증기 ÷2, 분진·미스트 ÷4 / 4시간 자료는 환산 안 함 ·
+      산화성 기준 : Σ(농도×Ci) ≥ <span id="oxid">23.5</span>
+    </div>
+    <div class="rowbtns">
+      <button class="ghost" id="btnSample">예시 채우기</button>
+      <button class="ghost" id="btnClear">전체 지우기</button>
+    </div>
+  </section>
+
+  <div id="out"></div>
+  <p class="note">※ 본 결과는 입력 성분의 내장 데이터와 [별표1] 화학물질의 분류 및 표시사항 기준에 따른 참고용 자동 분류입니다.
+  실제 표시 전 담당자의 검토가 필요합니다. 이 화면은 서버 없이 이 기기에서만 계산하며, 입력값을 외부로 보내지 않습니다.</p>
+</main>
+
+<div class="bar">
+  <button class="ghost sm" id="btnReport" title="보고서 텍스트 복사">보고서 복사</button>
+  <button class="primary" id="btnRun">▶ GHS 분류 · 경고표지 생성</button>
+</div>
+
+
+
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const norm = s => String(s || '').replace(/[\s()\[\]{}\-_/]/g, '').toUpperCase();
+let CFG = {min:2, max:5, oxid:23.5}, COMPS = [], rows = [], active = -1, ddItems = [], lastPayload = null;
+
+/* ── 자동완성 ── */
+function suggest(text, limit){
+  const q = norm(text); if(!q) return [];
+  const ex = [], pre = [], con = [];
+  for(const c of COMPS){
+    if(c.terms.includes(q)) ex.push(c);
+    else if(c.terms.some(t => t.startsWith(q))) pre.push(c);
+    else if(q.length >= 2 && c.terms.some(t => t.includes(q))) con.push(c);
+  }
+  return ex.concat(pre, con).slice(0, limit || 8);
+}
+function resolve(text){
+  const q = norm(text); if(!q) return {st:'empty'};
+  const ex = COMPS.filter(c => c.terms.includes(q)); if(ex.length) return {st:'ok', c:ex[0]};
+  const pre = COMPS.filter(c => c.terms.some(t => t.startsWith(q)));
+  if(pre.length === 1) return {st:'ok', c:pre[0]};
+  return {st: pre.length > 1 ? 'ambiguous' : 'unknown', cands: pre};
+}
+const toInt = v => { const s = String(v).replace(/[,%\s]/g, ''); if(s === '' || isNaN(Number(s))) return null; return Math.round(Number(s) * 1e6); };
+const fmt = n => String(+(n / 1e6).toFixed(6));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ── 입력 행 ── */
+function buildRows(){
+  const box = $('#rows'); box.innerHTML = ''; rows = [];
+  for(let i = 0; i < CFG.max; i++){
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = `<div class="no">${i+1}</div>
+      <div class="rbody">
+        <div class="l1"><input type="text" class="name" autocomplete="off" autocapitalize="characters"
+             placeholder="성분명·화학식·CAS"></div>
+        <div class="l2"><input type="text" class="conc" inputmode="decimal" placeholder="농도 %">
+             <span class="role"></span></div>
+        <div class="info"></div>
+      </div>`;
+    box.appendChild(r);
+    const o = {el:r, name:r.querySelector('.name'), conc:r.querySelector('.conc'),
+               role:r.querySelector('.role'), info:r.querySelector('.info'), wasBase:false};
+    rows.push(o);
+    o.name.addEventListener('input', () => { refresh(); showDD(i); });
+    o.name.addEventListener('focus', () => { active = i; if(o.name.value.trim()) showDD(i); });
+    o.name.addEventListener('keydown', e => onKey(e, i));
+    o.name.addEventListener('blur', () => setTimeout(hideDD, 180));
+    o.conc.addEventListener('input', refresh);
+    o.conc.addEventListener('keydown', e => { if(e.key === 'Enter' && i + 1 < rows.length) rows[i+1].name.focus(); });
+  }
+  let dd = document.getElementById('dd');
+  if(!dd){ dd = document.createElement('div'); dd.className = 'dd'; dd.id = 'dd'; dd.style.display = 'none'; document.body.appendChild(dd); }
+}
+function hideDD(){ const dd = document.getElementById('dd'); if(dd) dd.style.display = 'none'; }
+document.addEventListener('pointerdown', e => {
+  const dd = document.getElementById('dd');
+  if(dd && dd.style.display === 'block' && !dd.contains(e.target) && !e.target.classList.contains('name')) hideDD();
+}, true);
+function showDD(i){
+  const items = suggest(rows[i].name.value, 8), dd = $('#dd');
+  const t = rows[i].name.value;
+  if(!items.length || (items.length === 1 && t.trim() === items[0].label)){ hideDD(); return; }
+  ddItems = items; active = i;
+  dd.innerHTML = items.map((c, k) =>
+    `<div data-k="${k}">${esc(c.label)}${c.cas ? ' <small>[' + esc(c.cas) + ']</small>' : ''}</div>`).join('');
+  const rc = rows[i].name.getBoundingClientRect();
+  dd.style.left = (rc.left + scrollX) + 'px';
+  dd.style.top = (rc.bottom + scrollY + 4) + 'px';
+  dd.style.width = Math.min(Math.max(rc.width, 240), window.innerWidth - 24) + 'px';
+  dd.style.display = 'block';
+  dd.querySelectorAll('div').forEach(d => d.addEventListener('mousedown', e => { e.preventDefault(); accept(+d.dataset.k); }));
+}
+function accept(k){
+  const c = ddItems[k < 0 ? 0 : k]; if(!c) return;
+  rows[active].name.value = c.label; hideDD(); refresh();
+  if(!rows[active].conc.readOnly && !rows[active].conc.disabled) rows[active].conc.focus();
+  else if(rows[active + 1]) rows[active + 1].name.focus();
+}
+function onKey(e, i){
+  const dd = $('#dd'), open = dd && dd.style.display === 'block';
+  if(e.key === 'Escape'){ hideDD(); return; }
+  if((e.key === 'Enter' || e.key === 'Tab') && open && ddItems.length){ e.preventDefault(); accept(ddItems.length ? 0 : -1); }
+}
+
+function refresh(){
+  const filled = rows.map((r, i) => r.name.value.trim() ? i : -1).filter(i => i >= 0);
+  const multi = filled.length >= CFG.min, last = multi ? filled[filled.length - 1] : -1;
+  let others = 0, base = null;
+  rows.forEach((r, i) => {
+    if(!filled.includes(i)){
+      r.conc.value = ''; r.conc.disabled = true; r.conc.readOnly = false; r.conc.removeAttribute('readonly');
+      r.role.textContent = ''; r.info.innerHTML = ''; r.wasBase = false; return;
+    }
+    const rs = resolve(r.name.value);
+    if(rs.st === 'ok') r.info.innerHTML = `<span class="ok">✔ ${esc(rs.c.name)} · ${esc(rs.c.formula || '-')} · CAS ${esc(rs.c.cas || '-')}</span>` +
+      (rs.c.lc50 ? `<br>${esc(rs.c.lc50)}` : '');
+    else if(rs.st === 'ambiguous') r.info.innerHTML = `<span class="err">? 후보가 여러 개입니다 : ${rs.cands.slice(0,3).map(c => esc(c.name)).join(', ')} … (목록에서 선택)</span>`;
+    else r.info.innerHTML = `<span class="warn">✖ 내장 DB에 없는 성분 (자료 미상으로 처리됩니다)</span>`;
+    if(i === last){
+      base = 100e6 - others;
+      r.conc.disabled = false; r.conc.readOnly = true; r.conc.value = fmt(base);
+      r.role.textContent = '◀ 베이스(자동)'; r.wasBase = true;
+    } else {
+      if(r.wasBase) r.conc.value = '';
+      r.conc.disabled = false; r.conc.readOnly = false;
+      r.role.textContent = ''; r.wasBase = false;
+      const v = toInt(r.conc.value); if(v !== null && v > 0) others += v;
+    }
+  });
+  const t = $('#total');
+  if(!multi){ t.style.color = '#5f6b7a'; t.textContent = `최소 ${CFG.min}가지 성분을 입력하세요. (현재 ${filled.length}가지)`; }
+  else if(base <= 0){ t.style.color = '#c00000'; t.textContent = `⚠ 앞 성분의 합계가 100 %를 넘었습니다. (베이스 ${fmt(base)} %)`; }
+  else { t.style.color = '#1b7f3b'; t.textContent = `합계 : ${fmt(others)} + ${fmt(base)}(베이스) = 100 %`; }
+}
+function clearAll(){ rows.forEach(r => { r.name.value = ''; r.conc.value = ''; r.wasBase = false; r.conc.disabled = false; r.conc.readOnly = false; });
+  refresh(); $('#out').innerHTML = ''; lastPayload = null; }
+function sample(){ clearAll(); rows[0].name.value = '일산화탄소 (CO)'; rows[1].name.value = '질소 (N2)'; refresh(); rows[0].conc.value = '0.2'; refresh(); }
+
+const payload = () => ({rows: rows.map(r => ({name: r.name.value, conc: r.conc.value})), clp: $('#clp').checked});
+
+/* ── 실행 ── */
+async function run(){
+  hideDD();
+  if(!window.PY_READY){ alert('엔진을 준비하는 중입니다. 잠시 후 다시 눌러주세요.'); return; }
+  const b = $('#btnRun'); b.disabled = true; const old = b.textContent; b.textContent = '계산 중…';
+  await new Promise(r => setTimeout(r, 20));
+  try{
+    const pl = payload(); lastPayload = pl;
+    const d = JSON.parse(window.py_classify(JSON.stringify(pl)));
+    if(!d.ok){ $('#out').innerHTML = `<div class="card"><div class="errbox"><b>입력을 확인하세요</b><br>${d.errors.map(esc).join('<br>')}</div></div>`; window.scrollTo({top: 0, behavior:'smooth'}); return; }
+    if(d.unknown.length && !confirm(`내장 데이터베이스에 없는 성분 : ${d.unknown.join(', ')}\n\n미등록 성분은 "자료 미상"으로 처리되어 일부 판정이 보류됩니다.\n계속할까요?`)){ $('#out').innerHTML = ''; return; }
+    render(d);
+    document.getElementById('out').scrollIntoView({behavior:'smooth', block:'start'});
+  }catch(e){
+    $('#out').innerHTML = `<div class="card"><div class="errbox">계산 중 오류가 발생했습니다.<br>${esc(e)}</div></div>`;
+  }finally{ b.disabled = false; b.textContent = old; }
+}
+
+function render(d){
+  const sc = d.signal === '위험' ? '#c00000' : d.signal === '경고' ? '#d96b00' : '#5f6b7a';
+  const mix = d.composition.map(c => `${esc(c.name)} ${+c.pct.toFixed(6)}%`).join(' / ');
+  const pics = d.pictograms.length
+    ? d.pictograms.map(p => `<div class="pic"><img src="${p.img}" alt="${esc(p.code)} ${esc(p.name)}" loading="lazy"><div>${esc(p.code)} ${esc(p.name)}</div></div>`).join('')
+    : '<div style="color:#5f6b7a;padding:8px 0">해당하는 그림문자 없음</div>';
+  const pnl = Object.entries(d.p).filter(([k, v]) => v.length)
+    .map(([k, v]) => `<div class="pnl"><span class="t">${esc(k)}</span> ${esc(v.join('  '))}</div>`).join('');
+  const acute = (d.acute && d.acute.rows.length) ? `
+    <section class="card"><h2>급성독성(흡입) 성분별 LC50</h2>
+      <div class="tblwrap"><table>
+        <tr><th>성분</th><th>농도(%)</th><th>LC50(ppm)</th><th>시험시간</th><th>형태</th><th>환산</th><th>ATE 4h(ppm)</th></tr>
+        ${d.acute.rows.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(String(r.pct))}</td><td><b>${esc(r.lc50)}</b></td>
+          <td>${esc(r.hours)}</td><td>${esc(r.form)}</td><td>${esc(r.how)}</td>
+          <td>${esc(r.ate4h)}${r.excluded ? ' <small>' + esc(r.excluded) + '</small>' : ''}</td></tr>`).join('')}
+      </table></div>
+      <p class="note">${esc(d.acute.result)}${d.acute.ate_mix ? ' · 혼합물 ATE ' + d.acute.ate_mix + ' ppm(4h)' : ''}<br>
+      [별표1] 흡입독성 한계농도는 4시간 노출 기준입니다. 1시간 시험자료는 가스·증기 ÷2, 분진·미스트 ÷4 로 환산하고, 4시간 자료는 환산하지 않습니다.</p>
+    </section>` : '';
+  const calc = d.calc.map(c => `<div class="calcitem"><div class="ci">${c.applied === true ? '● ' : '○ '}${esc(c.item)} — ${esc(c.결론)}</div>
+      ${c['근거'] && c['근거'].length ? `<ul>${c['근거'].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`).join('');
+  $('#out').innerHTML = `
+  <section class="card" id="printArea">
+    <h2>경고표지</h2>
+    <div class="label">
+      <div class="cap">혼합가스</div>
+      <div class="mix">${mix}</div>
+      <div class="sig" style="color:${sc}">${d.signal === '없음' ? '(신호어 없음)' : esc(d.signal)}</div>
+      <div class="pics">${pics}</div>
+      <div class="hlist">${d.h.map(h => `<div><b>${esc(h.code)}</b><span>${esc(h.text)}</span></div>`).join('') || '<div style="color:#5f6b7a">유해·위험문구 없음</div>'}</div>
+      ${pnl}
+      ${d.omitted.map(s => `<div class="omitted">※ 생략 : ${esc(s)}</div>`).join('')}
+      ${d.warnings.length ? `<div class="warnbox">${d.warnings.map(esc).join('<br>')}</div>` : ''}
+    </div>
+    <div class="rowbtns">
+      <button class="ghost" id="btnPrint">🖨 인쇄 · PDF 저장</button>
+    </div>
+  </section>
+  <section class="card"><h2>유해성 분류 결과</h2>
+    <div class="tblwrap"><table>
+      <tr><th>유해성 항목</th><th>판정</th><th>결과</th></tr>
+      ${d.table.map(t => `<tr><td>${esc(t.item)}</td><td class="${t.applied ? 'y' : 'n'}">${t.na ? '참고' : (t.applied ? '적용' : '미적용')}</td><td>${esc(t.result)}</td></tr>`).join('')}
+    </table></div>
+  </section>
+  ${acute}
+  <section class="card"><details><summary>계산 근거 보기</summary>${calc || '<p class="note">없음</p>'}</details></section>
+  ${d.references.length ? `<section class="card"><details><summary>산업안전보건법 참고정보</summary>
+    <div class="tblwrap"><table><tr><th>성분</th><th>구분</th><th>기준</th></tr>
+    ${d.references.map(r => `<tr><td>${esc(r.gas)}</td><td>${esc(r.kind)}</td><td>${esc(r.basis)}</td></tr>`).join('')}</table></div></details></section>` : ''}`;
+  $('#btnPrint').onclick = () => window.print();
+}
+
+async function copyReport(){
+  if(!lastPayload || !lastPayload.rows.some(r => r.name.trim())){ alert('먼저 [GHS 분류 · 경고표지 생성]을 실행하세요.'); return; }
+  try{
+    const d = JSON.parse(window.py_report(JSON.stringify(lastPayload)));
+    if(!d.ok){ alert('보고서를 만들 수 없습니다. 입력값을 확인하세요.'); return; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(d.text);
+      alert('전체 보고서를 클립보드에 복사했습니다.\n(메일·메모 앱에 붙여넣기)');
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = d.text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      alert('전체 보고서를 클립보드에 복사했습니다.');
+    }
+  }catch(e){ alert('복사하지 못했습니다: ' + e); }
+}
+
+/* ── 시작 ── */
+function boot(){
+  const tryStart = () => {
+    if(!window.PY_READY){ setTimeout(tryStart, 150); return; }
+    CFG = JSON.parse(window.py_cfg());
+    COMPS = JSON.parse(window.py_components());
+    $('#title').textContent = CFG.title;
+    $('#subtitle').textContent = CFG.subtitle + ' · PC 프로그램과 같은 엔진 · 오프라인 사용 가능';
+    $('#oxid').textContent = CFG.oxid;
+    $('#rule').textContent = `최소 ${CFG.min} ~ 최대 ${CFG.max} 성분 · 이름·화학식·CAS 번호로 입력(자동완성) · 마지막 성분은 베이스로 자동 계산되어 합계 100 %`;
+    buildRows(); refresh(); sample();
+    $('#btnClear').onclick = clearAll;
+    $('#btnSample').onclick = sample;
+    $('#btnRun').onclick = run;
+    $('#btnReport').onclick = copyReport;
+    document.getElementById('boot').style.display = 'none';
+    document.documentElement.dataset.ready = '1';
+  };
+  tryStart();
+}
+window.addEventListener('load', () => { boot(); });
+if(false){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>

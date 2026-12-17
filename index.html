@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>ChemToolbox</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ChemToolbox"><meta name="theme-color" content="#111827">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#F3F4F6;color:#111827}
+header{background:#111827;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 18px 12px}header b{font-size:18px}header span{opacity:.75;font-size:13px;margin-left:10px;display:inline-block}
+nav{display:flex;gap:4px;background:#1F2937;padding:6px 10px;flex-wrap:wrap}nav button{font:inherit;color:#D1D5DB;background:none;border:0;padding:12px 16px;border-radius:8px;cursor:pointer;min-height:44px}nav button.on{background:#fff;color:#111827;font-weight:600}
+main{max-width:1060px;margin:0 auto;padding:16px}section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:16px;margin-bottom:14px}.card h3{margin:0 0 10px;font-size:16px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #E5E7EB;padding:7px 8px;text-align:left;vertical-align:top}th{background:#F9FAFB;font-weight:600}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.m{color:#6B7280;font-size:13px}.ok{color:#047857}.bad{color:#B91C1C}.wn{color:#B45309}
+button.b,label.b{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid #D1D5DB;background:#fff;cursor:pointer;display:inline-block;min-height:44px}button.p,label.p{background:#2563EB;color:#fff;border-color:#2563EB}button.b:disabled{opacity:.4;cursor:not-allowed}
+input[type=text],input:not([type]),textarea,select{font:inherit;font-size:16px;padding:10px;border:1px solid #D1D5DB;border-radius:8px;min-width:0;min-height:44px;background:#fff;color:inherit;max-width:100%}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:6px}.row input.n{flex:2}.row input.c{flex:1}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#E5E7EB}.tag.code{background:#DBEAFE;color:#1E40AF}.tag.data{background:#DCFCE7;color:#166534}
+.banner{padding:10px 14px;border-radius:10px;margin-bottom:14px;background:#FEF3C7;border:1px solid #FCD34D}.banner.g{background:#D1FAE5;border-color:#6EE7B7}.banner.r{background:#FEE2E2;border-color:#FCA5A5}
+pre{background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:10px;overflow:auto;font:13px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:0}
+.rl{font:13.5px/1.6 ui-monospace,Consolas,"Malgun Gothic",monospace}.rl .t{font-weight:700;font-size:15px}.rl .h{font-weight:700;margin-top:6px}.rl .k{font-weight:700;color:#1D4ED8}.rl .w{color:#B45309}.rl .m{color:#6B7280}
+.pic{display:flex;gap:10px;flex-wrap:wrap}.pic figure{margin:0;text-align:center;font-size:12px;width:96px}.pic img{width:92px;height:92px;object-fit:contain;border:1px solid #E5E7EB}
+.sig{font-size:22px;font-weight:700}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips button{font:inherit;font-size:14px;padding:6px 13px;min-height:40px;border-radius:99px;border:1px solid #D1D5DB;background:#fff;color:#374151;cursor:pointer}.chips button.on{background:#DBEAFE;border-color:#93C5FD;color:#1D4ED8;font-weight:700}
+.src{margin:10px 0 0;color:#6B7280;font-size:12px;line-height:1.5}
+.cp{font:inherit;font-weight:700;color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:6px 10px;min-height:40px;cursor:pointer;white-space:nowrap}.cp.done{background:#D1FAE5;border-color:#6EE7B7;color:#047857}
+.sv{font:inherit;font-size:13px;padding:6px 10px;min-height:40px;border:1px solid #D1D5DB;border-radius:8px;background:#fff;cursor:pointer;white-space:nowrap}
+.w{background:#FEF3C7;color:#B45309;padding:8px 10px;border-radius:8px;margin:6px 0}
+.cs{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}.cr{display:grid;grid-template-columns:1fr 7.5em 44px;gap:4px 8px;align-items:center}.cr input{min-width:0;width:100%}
+.cr .x{padding:0;font-size:22px;line-height:1;color:#6B7280;width:44px;min-height:44px;border:1px solid #D1D5DB;border-radius:8px;background:#fff;cursor:pointer}
+.cr .role{grid-column:1/-1;font-size:12px;color:#1D4ED8;font-weight:600;margin:-2px 0 2px}.cr .role:empty{display:none}
+.pc{text-align:right}.pc.auto{background:#DBEAFE;border-color:#93C5FD;font-weight:700;color:#1E3A8A}.pc.neg{background:#FEE2E2;border-color:#FCA5A5;color:#B91C1C}
+.tot{font-size:14px;font-weight:700;margin:8px 0 10px;text-align:right;color:#6B7280;min-height:1.4em}.tot.ok{color:#047857}.tot.er{color:#B91C1C}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+input[type=file]{width:100%;font-size:15px;padding:8px}input[type=file]::file-selector-button{font:inherit;font-size:14px;padding:8px 14px;margin-right:10px;border:1px solid #D1D5DB;border-radius:8px;background:#F3F4F6}
+summary{cursor:pointer;min-height:32px;padding:4px 0}
+details.card{padding:14px}
+#ifw{width:100%;border:0;display:block}
+@media(max-width:700px){
+ main{padding:10px 10px 84px}th,td{padding:6px 4px}
+ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;justify-content:flex-start;overflow-x:auto;padding:4px 4px calc(4px + env(safe-area-inset-bottom));flex-wrap:nowrap}
+ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+}
+@media(min-width:701px){body{padding-bottom:24px}}
+</style></head><body>
+<header><b>ChemToolbox</b><span id="hstat">기본 프로그램 v…</span></header>
+<nav id="nav"></nav>
+<main>
+<div id="top"></div>
+
+<section id="pk">
+ <div class="card"><h3>설치 현황 <span class="m">(이 브라우저의 IndexedDB 에 저장됨)</span></h3><div id="inst"></div></div>
+ <div class="card"><h3>패키지 등록 · 업데이트</h3>
+  <p class="m">기능(.ctpkg)·데이터(.ctpkg)·전체설치(.ctbundle) 파일을 선택하세요. 여러 개를 한 번에 선택할 수 있습니다. 등록 전에 형식·해시·호환성·의존성을 검사하고 변경 내용을 보여 줍니다.</p>
+  <label class="b p">파일 선택<input type="file" id="pf" multiple hidden></label>
+  <div id="plan" style="margin-top:12px"></div></div>
+ <div class="card"><h3>백업 · 복원</h3>
+  <button class="b" id="bk">전체 백업 내보내기 (.ctbackup)</button>
+  <label class="b">백업 복원<input type="file" id="rs" hidden></label>
+  <p class="m">백업에는 현재 사용 중인 모든 패키지와 사용자 데이터(내 목록·검지관 CSV·온라인 조회 저장 등)가 들어 있습니다. 브라우저 저장소가 지워질 때를 대비해 파일로 따로 보관하세요.</p></div>
+ <div class="card"><h3>사용자 데이터 확인</h3>
+  <p class="m">패키지를 교체·삭제해도 사용자 데이터는 유지됩니다. 아래에 메모를 저장한 뒤 패키지를 업데이트해 확인할 수 있습니다.</p>
+  <div class="row"><input id="memo" class="n" placeholder="사용자 메모(사용자 데이터 저장소)"><button class="b" id="memos">저장</button></div><div id="memoo" class="m"></div></div>
+ <div class="card"><h3>이력</h3><div id="log" class="m"></div></div>
+</section>
+
+<section id="cas"><div id="cas-gate"></div><div id="cas-ui" hidden>
+ <div class="card"><div class="row"><input id="cq" class="n" placeholder="물질명(한글·영문), 화학식, CAS" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="b p" id="cgo">조회</button></div>
+  <div class="chips" id="cg"></div><p class="src" id="ci"></p></div><div id="cout"></div></div></section>
+
+<section id="det"><div id="det-gate"></div><div id="det-ui" hidden>
+ <div class="card"><div class="row"><input id="dq" class="n" placeholder="물질명·CAS·품번"><input id="dc" class="c" placeholder="농도 50ppm"><button class="b p" id="dgo">검색</button></div></div>
+ <details class="card"><summary>데이터 등록·갱신</summary><p>CSV 3개 (tube_specs, stock, cas_map)<br><input type="file" id="df" multiple accept=".csv"></p><p>DB에서 사양 갱신 (gastube.db)<br><input type="file" id="dbf" accept=".db"></p>
+ <p class="m">등록한 CSV·DB 는 이 기기의 브라우저 저장소(localStorage)에 보관되며 외부로 전송되지 않습니다.</p></details><div id="dout"></div></div></section>
+
+<section id="ate"><div id="ate-gate"></div><div id="ate-ui" hidden>
+ <div class="card"><h3>ATE Mix 계산 <span class="m">· 마지막 성분의 농도를 비우면 잔량(바탕가스, 100 − 나머지 합계)으로 계산</span></h3>
+  <p class="m">내장 DB에 없는 성분은 PubChem에서 조회합니다(인터넷 필요, 결과는 이 기기에 30일 저장).</p>
+  <datalist id="comps"></datalist><div class="cs" id="ar"></div><div class="tot" id="ar_t"></div>
+  <div class="acts"><button class="b" id="aadd">+ 성분</button><button class="b" id="aclr">지우기</button><button class="b p" id="ago">계산</button></div></div><div id="ate-out"></div></div></section>
+
+<section id="fl"><div id="fl-gate"></div><div id="fl-ui" hidden>
+ <div class="card"><h3>가연성 계산 <span class="m">· 마지막 성분의 농도를 비우면 잔량(바탕가스)</span></h3>
+  <p><select id="fm"><option value="calc_flammability_43">4.3 가연성(가연+불활성)</option><option value="calc_lel_45">4.5 연소하한계</option><option value="calc_oxygen_62">6장 산소 포함</option><option value="calc_op_53">5.3 산화력</option></select></p>
+  <datalist id="gl"></datalist><div class="cs" id="fr"></div><div class="tot" id="fr_t"></div>
+  <div class="acts"><button class="b" id="fadd">+ 성분</button><button class="b" id="fclr">지우기</button><button class="b p" id="fgo">계산</button></div></div><div id="fl-out"></div></div></section>
+
+<section id="ghs"><div id="ghs-gate"></div><iframe id="gf" title="GHS 경고표지" hidden></iframe></section>
+
+<section id="chk">
+ <div class="card"><h3>환경 점검</h3><div id="env"></div></div>
+ <div class="card"><h3>자체 점검 (패키지에 들어 있는 기준 계산값과 비교)</h3>
+  <button class="b p" id="st">자체 점검 실행</button> <span class="m">처음에는 엔진 기동 때문에 시간이 걸립니다.</span><div id="sto" style="margin-top:10px"></div></div>
+ <div class="card"><h3>외부 네트워크 요청 감사</h3><button class="b" id="net">이 페이지가 요청한 외부 주소 확인</button><div id="neto" style="margin-top:10px"></div></div>
+</section>
+</main>
+
+<script>
+'use strict';
+const SHELL_VER='2.0.0';
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const fmtT=t=>new Date(t).toLocaleString('ko-KR',{hour12:false});
+const Lget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const Lput=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+/* 기능 탭의 결과는 각 섹션의 출력 영역(#cout·#dout·#ate-out·#fl-out)에 표시한다 */
+
+/* ───────── 버전 비교 ───────── */
+const SEMVER=/^\d+\.\d+\.\d+$/;
+const cmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]<y[i]?-1:1}return 0};
+
+/* ───────── IndexedDB (pkgs / kv / log) ───────── */
+let _db;const dbp=()=>_db||(_db=new Promise((res,rej)=>{const r=indexedDB.open('ct-store',1);
+ r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('pkgs');d.createObjectStore('kv');d.createObjectStore('log',{autoIncrement:true})};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const T=async(st,mode,f)=>{const d=await dbp();return new Promise((res,rej)=>{const t=d.transaction(st,mode),s=t.objectStore(st);let out;const q=f(s);if(q)q.onsuccess=()=>out=q.result;t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
+const kvGet=async(k,d)=>(await T('kv','readonly',s=>s.get(k)))??d, kvSet=(k,v)=>T('kv','readwrite',s=>s.put(v,k));
+const kvAll=async()=>{const ks=await T('kv','readonly',s=>s.getAllKeys()),o={};for(const k of ks)o[k]=await kvGet(k);return o};
+const pkGet=(id,v)=>T('pkgs','readonly',s=>s.get(id+'@'+v));
+const pkPut=p=>T('pkgs','readwrite',s=>s.put(p,p.manifest.id+'@'+p.manifest.version));
+const pkDelKey=k=>T('pkgs','readwrite',s=>s.delete(k));
+const pkKeys=()=>T('pkgs','readonly',s=>s.getAllKeys());
+const logAdd=msg=>T('log','readwrite',s=>s.add({t:Date.now(),msg}));
+const logAll=()=>T('log','readonly',s=>s.getAll());
+
+/* ───────── 패키지 검사 ───────── */
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sha256=async u8=>hex(await crypto.subtle.digest('SHA-256',u8));
+const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
+const bytesOf=(f,entry)=>f.enc==='utf8'?new TextEncoder().encode(entry.data):b64(entry.data);
+const PATH_OK=/^[A-Za-z0-9_][A-Za-z0-9_.\-\/]*$/, EXT_OK=/\.(py|json|csv|txt|png)$/i, ID_OK=/^[a-z0-9][a-z0-9._\-]*$/;
+
+async function validate(pkg){
+ const er=[];
+ try{
+  if(!pkg||pkg.format!=='ctpkg/1')return ['형식 오류: ctpkg/1 패키지가 아닙니다.'];
+  const m=pkg.manifest;if(!m||typeof m!=='object')return ['manifest 가 없습니다.'];
+  if(!ID_OK.test(m.id||''))er.push('패키지 ID 형식 오류');
+  if(!['code','data'].includes(m.type))er.push('종류(type)는 code 또는 data 여야 합니다');
+  if(!SEMVER.test(m.version||''))er.push('버전 형식 오류(예: 1.0.0)');
+  if(!m.appCompat||!SEMVER.test(m.appCompat.min||''))er.push('appCompat.min 이 없습니다');
+  else if(cmp(SHELL_VER,m.appCompat.min)<0)er.push(`이 기본 프로그램(v${SHELL_VER})보다 새 버전(v${m.appCompat.min} 이상)이 필요합니다`);
+  if(m.type==='data'&&!Number.isInteger(m.schema))er.push('데이터 패키지에는 schema(정수)가 필요합니다');
+  if(!Array.isArray(m.files)||!m.files.length)er.push('파일 목록이 비어 있습니다');
+  else{
+   const names=new Set();
+   for(const f of m.files){
+    if(!PATH_OK.test(f.path||'')||f.path.includes('..')||!EXT_OK.test(f.path)){er.push(`허용되지 않는 파일 경로: ${f.path}`);continue}
+    names.add(f.path);const e=pkg.files&&pkg.files[f.path];
+    if(!e){er.push(`파일 누락: ${f.path}`);continue}
+    const u8=bytesOf(f,e);
+    if(u8.length!==f.size)er.push(`크기 불일치: ${f.path}`);
+    else if(await sha256(u8)!==f.sha256)er.push(`해시 불일치(파일 손상 또는 변조): ${f.path}`)}
+   for(const k of Object.keys(pkg.files||{}))if(!names.has(k))er.push(`manifest 에 없는 파일: ${k}`)}
+ }catch(e){er.push('검사 중 오류: '+e.message)}
+ return er}
+
+async function parseFile(file){
+ let j;try{j=JSON.parse(await file.text())}catch{return[{pkg:null,name:file.name,errors:['JSON 으로 읽을 수 없는 파일입니다.']}]}
+ const list=j&&j.format==='ctbundle/1'&&Array.isArray(j.packages)?j.packages:[j];
+ const out=[];for(const p of list)out.push({pkg:p,name:file.name,errors:await validate(p)});return out}
+
+async function activeState(){const act=await kvGet('active',{}),st={};for(const[id,v]of Object.entries(act)){const p=await pkGet(id,v);if(p)st[id]=p.manifest}return st}
+
+function problemsOf(state){
+ const pr=[];for(const m of Object.values(state)){
+  for(const r of m.requires||[]){const s=state[r.id];if(!s)pr.push(`${m.id} ${m.version}: 필요한 패키지 ${r.id} 이(가) 없습니다`);else if(cmp(s.version,r.min)<0)pr.push(`${m.id} ${m.version}: ${r.id} ${r.min} 이상이 필요합니다(현재 ${s.version})`)}
+  for(const[id,n]of Object.entries(m.dataSchema||{})){const s=state[id];if(s&&s.schema!==n)pr.push(`${m.id} ${m.version}: ${id} 데이터 구조 v${n} 이 필요합니다(현재 v${s.schema})`)}}
+ return pr}
+
+const again=m=>{sessionStorage.setItem('ct-msg',m);sessionStorage.setItem('ct-tab','pk');location.reload()};
+/* ───────── 등록 화면 ───────── */
+let PLAN=[];
+async function showPlan(){
+ const box=$('plan');if(!PLAN.length){box.innerHTML='';return}
+ const cur=await activeState(),state={...cur};
+ const best={};PLAN.forEach((it,i)=>{if(it.errors.length)return;const m=it.pkg.manifest;if(!best[m.id]||cmp(m.version,PLAN[best[m.id]].pkg.manifest.version)>0)best[m.id]=i});
+ PLAN.forEach((it,i)=>{if(!it.errors.length&&best[it.pkg.manifest.id]!==i)it.dup=true});
+ PLAN.forEach(it=>{if(it.sel!==false&&!it.errors.length&&!it.dup)state[it.pkg.manifest.id]=it.pkg.manifest});
+ const pr=problemsOf(state),sel=PLAN.filter(it=>it.sel!==false&&!it.errors.length&&!it.dup);
+ const rows=PLAN.map((it,i)=>{
+  if(!it.pkg||!it.pkg.manifest)return`<tr><td></td><td colspan="5">${E(it.name)}</td><td class="bad">${it.errors.map(E).join('<br>')}</td></tr>`;
+  const m=it.pkg.manifest,c=cur[m.id];
+  let st='새 설치',cls='ok',diff='';
+  if(c){const d=cmp(m.version,c.version);st=d>0?`업그레이드 ${c.version} → ${m.version}`:d===0?`같은 버전 재등록(${m.version})`:`낮은 버전으로 변경 ${c.version} → ${m.version}`;cls=d<0?'wn':'ok';
+   const old=Object.fromEntries((c.files||[]).map(f=>[f.path,f.sha256])),nw=Object.fromEntries((m.files||[]).map(f=>[f.path,f.sha256]));
+   const ch=Object.keys(nw).filter(k=>k in old&&old[k]!==nw[k]).length,ad=Object.keys(nw).filter(k=>!(k in old)).length,rm=Object.keys(old).filter(k=>!(k in nw)).length;
+   diff=`파일 변경 ${ch} · 추가 ${ad} · 삭제 ${rm}`}
+  else diff=`파일 ${(m.files||[]).length}개`;
+  const bad=it.errors.length||it.dup;
+  return`<tr><td><input type="checkbox" data-i="${i}" ${it.sel!==false&&!bad?'checked':''} ${bad?'disabled':''}></td><td><b>${E(m.id)}</b><div class="m">${E(m.name||'')}</div></td><td><span class="tag ${m.type}">${m.type==='code'?'기능':'데이터'}</span></td><td>${E(m.version)}</td>
+  <td class="${bad?'bad':cls}">${bad?(it.dup?'같은 묶음에 더 높은 버전이 있음':'설치 불가'):st}<div class="m">${E(diff)}</div></td><td class="m">${E(m.changelog||m.description||'')}</td><td class="bad">${it.errors.map(E).join('<br>')}</td></tr>`}).join('');
+ box.innerHTML=`<div class="scroll"><table><tr><th></th><th>패키지</th><th>종류</th><th>버전</th><th>상태</th><th>설명</th><th>검사 결과</th></tr>${rows}</table></div>`+
+  (pr.length?`<div class="banner r"><b>호환성 문제 — 이대로는 설치할 수 없습니다</b><br>${pr.map(E).join('<br>')}</div>`:'')+
+  `<p><button class="b p" id="doins" ${pr.length||!sel.length?'disabled':''}>선택한 ${sel.length}개 설치</button> <button class="b" id="cancl">취소</button></p>
+   <p class="m">설치하면 이전 버전은 보관되어(롤백 가능) 새 버전이 즉시 활성화됩니다. 설치 후 엔진을 다시 시작합니다.</p>`;
+ box.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{PLAN[+c.dataset.i].sel=c.checked;showPlan()});
+ $('cancl').onclick=()=>{PLAN=[];showPlan()};
+ $('doins').onclick=()=>doInstall(sel.map(x=>x.pkg))}
+
+async function doInstall(pkgs){
+ try{
+  const act={...await kvGet('active',{})},prev={...await kvGet('prev',{})},names=[];
+  for(const p of pkgs)await pkPut(p);
+  for(const p of pkgs){const m=p.manifest,old=act[m.id];
+   if(old&&old!==m.version)prev[m.id]=old;act[m.id]=m.version;names.push(`${m.id}@${m.version}`)}
+  await kvSet('prev',prev);await kvSet('active',act);
+  const keep=new Set(Object.entries(act).map(([i,v])=>i+'@'+v).concat(Object.entries(prev).map(([i,v])=>i+'@'+v)));
+  for(const k of await pkKeys())if(!keep.has(k))await pkDelKey(k);
+  await logAdd('설치 성공: '+names.join(', '));
+  again('설치 완료: '+names.join(', ')+' — 엔진을 다시 시작했습니다.');
+ }catch(e){await logAdd('설치 실패: '+e.message).catch(()=>0);alert('설치 실패(기존 상태는 유지됩니다): '+e.message)}}
+
+$('pf').onchange=async e=>{PLAN=[];for(const f of e.target.files)PLAN.push(...await parseFile(f));e.target.value='';showPlan()};
+
+/* ───────── 설치 현황 ───────── */
+async function showInst(){
+ const act=await kvGet('active',{}),prev=await kvGet('prev',{}),ids=Object.keys(act).sort();
+ refreshHeader();
+ if(!ids.length){$('inst').innerHTML='<div class="banner">등록된 기능 패키지가 없습니다. 개인적으로 보관 중인 <b>ChemToolbox_전체설치.ctbundle</b> 파일을 위의 [파일 선택]에서 등록해 주세요.</div>';return}
+ const rows=[];for(const id of ids){const p=await pkGet(id,act[id]);const m=p?p.manifest:{};
+  rows.push(`<tr><td><b>${E(id)}</b><div class="m">${E(m.name||'')}</div></td><td><span class="tag ${m.type}">${m.type==='code'?'기능':'데이터'}</span></td><td>${E(act[id])}</td><td class="m">${prev[id]?E(prev[id]):'-'}</td><td class="m">${E(m.created||'')}</td>
+   <td><button class="b" data-rb="${E(id)}" ${prev[id]?'':'disabled'}>이전 버전으로</button> <button class="b" data-del="${E(id)}">삭제</button></td></tr>`)}
+ $('inst').innerHTML=`<div class="scroll"><table><tr><th>패키지</th><th>종류</th><th>사용 중</th><th>이전 버전</th><th>제작일</th><th></th></tr>${rows.join('')}</table></div>`;
+ $('inst').querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>rollback(b.dataset.rb));
+ $('inst').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>removePkg(b.dataset.del))}
+async function rollback(id){
+ const act={...await kvGet('active',{})},prev={...await kvGet('prev',{})};if(!prev[id])return;
+ const st=await activeState(),t=await pkGet(id,prev[id]);if(!t)return alert('이전 버전 파일이 없습니다.');
+ st[id]=t.manifest;const pr=problemsOf(st);if(pr.length)return alert('이전 버전으로 되돌리면 호환성 문제가 생깁니다:\n'+pr.join('\n'));
+ if(!confirm(`${id} 를 ${act[id]} → ${prev[id]} 로 되돌립니다.`))return;
+ const cur=act[id];act[id]=prev[id];prev[id]=cur;await kvSet('prev',prev);await kvSet('active',act);await logAdd(`롤백: ${id} → ${act[id]}`);
+ again(`롤백 완료: ${id} → ${act[id]}`)}
+async function removePkg(id){
+ const act={...await kvGet('active',{})},prev={...await kvGet('prev',{})},st=await activeState();delete st[id];
+ const pr=problemsOf(st);if(!confirm(`${id} 의 모든 버전을 삭제합니다.`+(pr.length?`\n\n※ 다른 기능이 동작하지 않게 됩니다:\n${pr.join('\n')}`:'')))return;
+ delete act[id];delete prev[id];await kvSet('active',act);await kvSet('prev',prev);
+ for(const k of await pkKeys())if(k.startsWith(id+'@'))await pkDelKey(k);
+ await logAdd('삭제: '+id);again('삭제 완료: '+id)}
+
+/* ───────── 백업 · 복원 (패키지 + 기존 사용자 데이터 포함) ───────── */
+const LEG_KEYS=k=>k==='cas:mine'||k==='ate:online'||k.startsWith('det:')||k.startsWith('cas5:');
+$('bk').onclick=async()=>{
+ const act=await kvGet('active',{}),pk=[];for(const[id,v]of Object.entries(act)){const p=await pkGet(id,v);if(p)pk.push(p)}
+ const kv=await kvAll(),user=Object.fromEntries(Object.entries(kv).filter(([k])=>k.startsWith('user:')));
+ const legacy={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(LEG_KEYS(k))legacy[k]=localStorage.getItem(k)}
+ const o={format:'ctbackup/1',created:new Date().toISOString(),shell:SHELL_VER,active:act,packages:pk,user,legacy};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));
+ a.download='ChemToolbox_백업_'+new Date().toISOString().slice(0,10)+'.ctbackup';document.body.append(a);a.click();a.remove();await logAdd(`백업 내보내기(패키지 ${pk.length}개)`);showLog()};
+$('rs').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ let j;try{j=JSON.parse(await f.text())}catch{return alert('백업 파일을 읽을 수 없습니다.')}
+ if(!j||j.format!=='ctbackup/1')return alert('ChemToolbox 백업 파일이 아닙니다.');
+ for(const p of j.packages){const er=await validate(p);if(er.length)return alert(`백업이 손상되었습니다(${p&&p.manifest?p.manifest.id:'?'}):\n`+er.join('\n'))}
+ if(!confirm(`백업(${j.created}) 으로 복원합니다.\n현재 등록된 패키지와 사용자 데이터가 백업 시점 상태로 바뀝니다.`))return;
+ for(const k of await pkKeys())await pkDelKey(k);for(const p of j.packages)await pkPut(p);
+ await kvSet('active',j.active);await kvSet('prev',{});for(const[k,v]of Object.entries(j.user||{}))await kvSet(k,v);
+ for(const[k,v]of Object.entries(j.legacy||{}))try{localStorage.setItem(k,v)}catch{}
+ await logAdd('백업 복원: '+j.created);again('복원 완료')};
+
+/* ───────── 사용자 데이터 · 이력 ───────── */
+$('memos').onclick=async()=>{await kvSet('user:memo',$('memo').value);showMemo()};
+async function showMemo(){const v=await kvGet('user:memo','');$('memo').value=v;$('memoo').textContent=v?'저장됨: '+v:'저장된 메모 없음'}
+async function showLog(){const l=(await logAll()).slice(-15).reverse();$('log').innerHTML=l.length?l.map(x=>`${fmtT(x.t)} — ${E(x.msg)}`).join('<br>'):'이력 없음'}
+
+/* ───────── 엔진(Pyodide, 자체 호스팅) : IndexedDB 의 패키지를 가상 파일시스템에 적재 ───────── */
+let PY=null,ENG=null,MODS={},SELFTEST={},ENGI={ms:0,files:0},B={/* 엔진 로드 전 호출 방지용 */};
+const needs={cas:['ct.cas','ct.bridge','data.cas'],det:['ct.detector','ct.bridge'],
+             ate:['ct.ate','ct.bridge','ct.ghs','data.ghs'],fl:['ct.bridge','data.flam'],
+             ghs:['ct.ghs','data.ghs']};
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src+' 를 불러오지 못했습니다'));document.head.append(s)})}
+async function engine(){
+ if(ENG)return ENG;
+ ENG=(async()=>{
+  const t0=performance.now();
+  if(!window.loadPyodide)await loadScript('pyodide/pyodide.js');
+  PY=await loadPyodide({indexURL:'pyodide/'});
+  const act=await kvGet('active',{});let nfiles=0;
+  for(const[id,v]of Object.entries(act)){const p=await pkGet(id,v);if(!p)continue;const m=p.manifest;
+   if(m.files.some(f=>f.path==='selftest.json')&&m.type==='code')SELFTEST[id]=JSON.parse(p.files['selftest.json'].data);
+   for(const f of m.files){if(f.path==='selftest.json'||f.path.toLowerCase().endsWith('.png'))continue;
+    const dest=m.type==='code'?'/home/pyodide/'+f.path
+      :id==='data.flam'?'/home/pyodide/gascalc/'+f.path
+      :`/home/pyodide/data/${id}/${f.path}`;
+    PY.FS.mkdirTree(dest.slice(0,dest.lastIndexOf('/')));PY.FS.writeFile(dest,bytesOf(f,p.files[f.path]));nfiles++}}
+  PY.runPython('import os,sys\nos.chdir("/home/pyodide")\nos.environ["CT_GHS_DATA"]="/home/pyodide/data/data.ghs/ghs_data.json"\nif "/home/pyodide" not in sys.path: sys.path.insert(0,"/home/pyodide")');
+  if(act['data.flam'])for(const d of ['','core/','db/'])PY.FS.writeFile(`/home/pyodide/gascalc/${d}__init__.py`,'');
+  try{PY.loadPackage('sqlite3').catch(()=>0)}catch(e){}
+  ENGI.ms=Math.round(performance.now()-t0);ENGI.files=nfiles;return true})();
+ return ENG}
+async function mod(name){
+ const key={bridge:'ct.bridge',cas_local:'ct.cas',ghs_glue:'ct.ghs'}[name];
+ const act=await kvGet('active',{});if(!act[key])throw new Error(`기능 패키지 ${key} 이(가) 등록되지 않았습니다.`);
+ await engine();if(!MODS[name])MODS[name]=PY.pyimport(name);return MODS[name]}
+/* GHS 화면이 PY_READY 전에 window.py_* 를 호출해도 오류가 나지 않도록 하는 임시 응답 */
+B.py_cfg=()=>JSON.stringify({title:'엔진 준비 중…',subtitle:'기능 패키지를 등록한 뒤 다시 열어 주세요',min:2,max:5,oxid:23.5});
+B.py_components=()=>"[]";
+B.py_classify=x=>JSON.stringify({ok:false,errors:['분류 엔진(패키지)이 아직 준비되지 않았습니다. 잠시 후 다시 시도해 주세요.'],unknown:[],pictograms:[],h:[],p:{},table:[],references:[],warnings:[],omitted:[],calc:[],composition:[],acute:{rows:[]}});
+B.py_report=x=>JSON.stringify({ok:false,text:''});
+
+/* 그림문자(data.pictograms 패키지) → blob URL 지도 */
+let PIC=null;
+async function picMap(){if(PIC)return PIC;PIC={};const act=await kvGet('active',{}),v=act['data.pictograms'];if(!v)return PIC;
+ const p=await pkGet('data.pictograms',v);for(const f of p.manifest.files)PIC[f.path]=URL.createObjectURL(new Blob([bytesOf(f,p.files[f.path])],{type:'image/png'}));return PIC}
+
+/* 기존 GHS 화면이 쓰던 window.py_* 호출 규격을 Pyodide 엔진으로 제공 */
+async function installShim(){const G=await mod('ghs_glue');for(const f of['py_cfg','py_components','py_classify','py_report'])window[f]=(...a)=>G[f](...a);
+ const pm=await picMap();
+ window.__ctPicURLs=pm;
+ const _cls=window.py_classify;
+ window.py_classify=x=>{const d=JSON.parse(_cls(x));if(d&&Array.isArray(d.pictograms))for(const p of d.pictograms){const u=pm[p.img]||pm['ghs_pictograms/'+(p.code||'').replace(/^GHS0?/,'GHS0')+'.png']||pm['ghs_pictograms/'+p.code+'.png'];if(u)p.img=u}return JSON.stringify(d)};
+ window.PY_READY=true}
+
+/* ───────── 탭 · 게이트 ───────── */
+async function tabsFor(){
+ const act=await kvGet('active',{});
+ const t=[['pk','📦 패키지 관리'],['cas','CAS 조회'],['det','검지관'],['ate','ATE Mix']];
+ if(act['data.flam'])t.push(['fl','가연성']);
+ t.push(['ghs','GHS 표지'],['chk','점검']);
+ return t}
+async function gate(k){
+ const act=await kvGet('active',{}),miss=(needs[k]||[]).filter(i=>!act[i]);
+ const g=$(k+'-gate');if(g)g.innerHTML=miss.length?`<div class="banner r"><b>이 기능을 실행할 수 없습니다.</b> 아래 패키지가 등록되어 있지 않습니다: ${miss.map(E).join(', ')}<br>[패키지 관리] 탭에서 등록해 주세요.</div>`:'';
+ if(miss.length){const u=$(k+'-ui');if(u)u.hidden=true}return!miss.length}
+let opened={};
+async function open_(k){
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===k));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ if(k==='pk'){showInst();showPlan();showMemo();showLog()}
+ if(k==='chk')showEnv();
+ if(needs[k]&&await gate(k)&&!opened[k]){opened[k]=1;
+  if(k==='ghs'){$('ghs-gate').innerHTML='<div class="banner">분류 엔진 준비 중… (처음에는 몇 초 걸립니다)</div>';
+   try{await engine();await installShim();$('gf').src='ghs/index.html';$('gf').hidden=false;$('ghs-gate').innerHTML=''}
+   catch(e){opened[k]=0;$('ghs-gate').innerHTML=`<div class="banner r">${E(e.message)}</div>`}return}
+  $(k+'-gate').innerHTML='<div class="banner">계산 엔진 준비 중… (처음에는 몇 초 걸립니다)</div>';
+  try{await init[k]();$(k+'-gate').innerHTML='';$(k+'-ui').hidden=false}
+  catch(e){opened[k]=0;$(k+'-gate').innerHTML=`<div class="banner r">${E(e.message)}</div>`}}}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open_(b.dataset.k)});
+
+/* ───────── 공통 출력 헬퍼 ───────── */
+const card=h=>`<div class="card">${h}</div>`,warn=a=>a.map(w=>`<div class="w">${E(w)}</div>`).join('');
+const table=(h,r)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(c=>`<tr>${c.map(x=>`<td>${E(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const ERR=e=>card(warn([String(e&&e.message||e).trim().split('\n').pop()]));
+const run=(out,f)=>async()=>{try{await engine();await new Promise(r=>setTimeout(r,30));await f()}catch(e){showOut(out,ERR(e))}};
+function showOut(id,html){const o=$(id);if(o)o.innerHTML=html}
+
+/* ───────── CAS 조회: 내장 DB(data.cas) 우선, 없으면 PubChem ───────── */
+const nk=s=>String(s??'').toLowerCase().replace(/[\s\-_()\[\],.·'’]/g,'');
+let CB=null;
+const mine=()=>Lget('cas:mine',[]);
+const allc=async()=>{if(!CB)CB=JSON.parse((await mod('cas_local')).all());return[...CB,...mine().map(m=>({ko:'',en:m.en,f:m.f||'',c:m.c,al:[],sol:[],g:'내 목록',k:[m.c,m.f,m.en].map(nk).filter(Boolean)}))]};
+function find(list,q){const k=nk(q);if(!k)return[];const o=[];
+ list.forEach((e,i)=>{let s=0;for(const x of e.k){if(x==k)s=100;else if(x.startsWith(k))s=Math.max(s,60);else if(k.length>=2&&x.includes(k))s=Math.max(s,30)}if(s)o.push([s,i,e])});
+ return o.sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(x=>x[2]).slice(0,40)}
+const casRows=l=>`<div class="scroll"><table><tr><th>물질명</th><th>CAS No.</th><th>화학식</th></tr>${l.map(e=>`<tr><td>${E(e.ko||e.en)}<div class="m">${E(e.ko&&e.en?e.en:'')}${e.g?(e.ko&&e.en?' · ':'')+E(e.g):''}</div></td><td><button class="cp" data-c="${E(e.c)}" title="눌러서 복사">${E(e.c)}</button></td><td>${E(e.f)}</td></tr>`).join('')}</table></div>`;
+const GR=['전체','가스','용매','산','염기','염','시약','금속'];
+async function chips(sel){const n=mine().length,g=GR.concat(n?['내 목록']:[]);$('cg').innerHTML=g.map(x=>`<button data-g="${E(x)}"${x==sel?' class="on"':''}>${E(x)}</button>`).join('')}
+async function cinfo(){const C=await mod('cas_local'),d=JSON.parse(C.all());
+ $('ci').innerHTML=d.length?`내장 DB: 가스·시약 ${d.length}종${mine().length?` + 내 목록 ${mine().length}건`:''} (한글·영문명, 화학식, CAS) · 데이터 패키지 data.cas 에서 읽음 · 계산·검색은 모두 이 기기에서 실행됩니다. 없는 물질은 [조회]를 누르면 PubChem에서 찾으며, 결과의 [저장]으로 내 목록에 추가할 수 있습니다.<br>출처: 자체 정리 목록 · CAS 검증숫자 및 화학식·명칭을 Python <code>chemicals</code> 1.5.2 식별자 DB와 교차 확인 · 한글명은 통용 명칭이며 공식 등록부와 대조가 필요합니다.`:'내장 DB(data.cas)를 읽지 못했습니다. PubChem 조회만 사용할 수 있습니다.'}
+let force=false,lastOn=[];
+async function online(){const q=$('cq').value.trim();if(!q)return showOut('cout','');
+ const k='cas5:'+q;let c=force?null:Lget(k),cached=!!c;force=false;const B=await mod('bridge');
+ if(!c||Date.now()-c.t>2592e6){let r=JSON.parse(B.cas_search(q)),old=Array.isArray(r);if(old)r={rows:r,note:['엔진 파일이 예전 버전입니다. 올린 파일 전체를 확인하세요.']};c={t:Date.now(),res:r.rows||[],note:r.note||[],info:r.info||[]};if(c.res.length&&!c.note.length)Lput(k,c)}
+ c.res=c.res||[];lastOn=c.res;
+ const have=new Set(mine().map(m=>m.c));
+ const t=c.res.length?`<div class="scroll"><table><tr><th>물질명</th><th>CAS No.</th><th>화학식</th><th></th></tr>${c.res.map((r,i)=>`<tr><td>${E(r[0])}</td><td>${/^\d/.test(r[1])?`<button class="cp" data-c="${E(r[1].split(',')[0])}">${E(r[1])}</button>`:E(r[1])}</td><td>${E(r[2])}</td><td>${/^\d/.test(r[1])&&!have.has(r[1].split(',')[0].trim())?`<button class="sv" data-i="${i}">저장</button>`:''}</td></tr>`).join('')}</table></div>`:'검색 결과 없음';
+ showOut('cout',warn(c.note||[])+(c.info||[]).map(t2=>`<p class="m">${E(t2)}</p>`).join('')+card(`<p class="m">PubChem 조회 결과 · 내장 DB에 없는 물질 (인터넷 필요)</p>`+t)+(cached?`<p class="m">저장된 결과(${new Date(c.t).toLocaleDateString()}) · <a href="#" id="rf">새로 조회</a></p>`:''));
+ if(cached)$('rf').onclick=e=>{e.preventDefault();force=true;$('cgo').click()}}
+async function local(q,auto){const hits=find(await allc(),q);
+ if(hits.length){showOut('cout',card(`<p class="m">내장 DB ${hits.length}건 · CAS 번호를 누르면 복사됩니다</p>`+casRows(hits))+`<p class="m"><a href="#" id="onl">찾는 물질이 없나요? PubChem에서 조회 (인터넷 필요)</a></p>`);$('onl').onclick=e=>{e.preventDefault();run('cout',online)()};return true}
+ if(auto)showOut('cout',card('<p class="m">내장 DB에 없습니다. [조회]를 누르면 PubChem에서 찾습니다.</p>'));return false}
+const init={};
+init.cas=async()=>{
+ const C=await mod('cas_local');await cinfo();
+ let ct;$('cq').addEventListener('input',()=>{clearTimeout(ct);ct=setTimeout(async()=>{const q=$('cq').value.trim();chips('');if(!q)return showOut('cout','');local(q,true)},150)});
+ $('cgo').onclick=run('cout',async()=>{const q=$('cq').value.trim();chips('');if(!q)return showOut('cout','');if(!await local(q,false))await online()});
+ $('cg').onclick=async e=>{const g=e.target.dataset&&e.target.dataset.g;if(!g)return;const C2=await mod('cas_local');
+  let l;if(g=='내 목록'){l=mine().map(m=>({ko:'',en:m.en,f:m.f||'',c:m.c,al:[],sol:[],g:'내 목록'}))}else{l=JSON.parse(C2.search('',g))}
+  chips(g);$('cq').value='';
+  showOut('cout',card(`<p class="m">${E(g)} ${l.length}종</p>`+(l.length?casRows(l):'<p class="m">저장된 항목이 없습니다.</p>')+(g=='내 목록'&&l.length?'<p class="m"><a href="#" id="cm">내 목록 비우기</a></p>':'')));
+  if($('cm'))$('cm').onclick=ev=>{ev.preventDefault();if(confirm('내 목록을 모두 지울까요?')){Lput('cas:mine',[]);chips('');cinfo();showOut('cout','')}}};
+ $('cout').addEventListener('click',async e=>{const b=e.target.closest('.cp,.sv');if(!b)return;
+  if(b.classList.contains('cp')){const t=b.dataset.c,o=b.textContent;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy')}catch{}a.remove()}
+   b.classList.add('done');b.textContent='복사됨 ✓';setTimeout(()=>{b.classList.remove('done');b.textContent=o},1200)}
+  else{const r=lastOn[+b.dataset.i];if(!r)return;const m=mine(),c=r[1].split(',')[0].trim();if(!m.some(x=>x.c==c))m.push({en:r[0],f:r[2],c});Lput('cas:mine',m);b.textContent='저장됨 ✓';b.disabled=true;chips('');cinfo()}});
+ chips('');await fillComps()};
+
+/* ───────── 성분 입력 공통 (마지막 성분 = 잔량 자동 계산) ───────── */
+const num=v=>{const t=String(v??'').replace(/[%\s,]/g,'');return t===''?null:(isFinite(+t)?+t:NaN)};
+const f6=x=>String(+x.toFixed(6));
+function row(b){const d=document.createElement('div');d.className='cr';
+ d.innerHTML=`<input class="nm" placeholder="성분" list="${b=='fr'?'gl':'comps'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><input class="pc" placeholder="%" inputmode="decimal" autocomplete="off"><button type="button" class="x" aria-label="이 성분 삭제" title="삭제">×</button><span class="role"></span>`;
+ $(b).append(d);return d}
+function refresh(b){const rs=[...$(b).children],nm=d=>d.querySelector('.nm').value.trim(),filled=rs.filter(nm),multi=filled.length>=2,last=multi?filled[filled.length-1]:null;
+ let others=0,empty=0,bad=0;
+ rs.forEach(d=>{if(d===last)return;const pc=d.querySelector('.pc');
+  if(d.dataset.auto){pc.value='';delete d.dataset.auto}pc.readOnly=false;pc.classList.remove('auto','neg');d.querySelector('.role').textContent='';
+  if(nm(d)){const v=num(pc.value);if(v===null)empty++;else if(Number.isNaN(v)||v<0)bad++;else others+=Math.round(v*1e6)}});
+ const t=$(b+'_t');t.className='tot';let err='';
+ if(last){const base=1e8-others,pc=last.querySelector('.pc');pc.readOnly=true;pc.value=f6(base/1e6);pc.classList.add('auto');pc.classList.toggle('neg',base<=0);last.dataset.auto=1;last.querySelector('.role').textContent='◀ 잔량(바탕가스) · 100 − 나머지 합계로 자동 입력';
+  if(base<=0){err='앞 성분의 합계가 100 %를 넘었습니다 (잔량 '+f6(base/1e6)+' %).';t.classList.add('er');t.textContent='⚠ '+err}
+  else if(bad){err='농도는 0 이상의 숫자로 입력하세요.';t.classList.add('er');t.textContent='⚠ '+err}
+  else if(empty){t.textContent='농도가 비어 있는 성분이 있습니다. (현재 합계 '+f6(others/1e6)+' + 잔량 '+f6(base/1e6)+')'}
+  else{t.classList.add('ok');t.textContent='합계 : '+f6(others/1e6)+' + '+f6(base/1e6)+'(잔량) = 100 %'}}
+ else t.textContent=filled.length?'성분을 2개 이상 입력하면 마지막 성분이 잔량으로 자동 계산됩니다.':'';
+ $(b).dataset.err=err;return err}
+function check(b){const e=refresh(b),rs=[...$(b).children].filter(d=>d.querySelector('.nm').value.trim());
+ if(!rs.length)return '성분을 입력하세요.';if(e)return e;
+ if(rs.length>=2){const m=rs.slice(0,-1).find(d=>num(d.querySelector('.pc').value)===null);if(m)return m.querySelector('.nm').value.trim()+': 농도를 입력하세요.'}
+ return ''}
+const rowsVal=b=>JSON.stringify([...$(b).children].map(d=>{const n=d.querySelector('.nm'),p=d.querySelector('.pc');return[n.value.trim(),p.readOnly?'':p.value.trim()]}).filter(r=>r[0]));
+for(const b of ['ar','fr']){row(b);row(b);refresh(b);
+ $(b).addEventListener('input',()=>refresh(b));
+ $(b).addEventListener('click',e=>{const x=e.target.closest('.x');if(!x)return;const d=x.parentNode;if($(b).children.length>2)d.remove();else{d.querySelector('.nm').value='';d.querySelector('.pc').value=''}refresh(b)});
+ $(b).addEventListener('keydown',e=>{if(e.key!='Enter')return;const i=[...$(b).querySelectorAll('input')],k=i.indexOf(e.target);e.stopPropagation();e.preventDefault();
+  const n=i.slice(k+1).find(x=>!x.readOnly);if(n)n.focus();else{e.target.blur();$(b=='ar'?'ago':'fgo').click()}})}
+const clr=b=>{[...$(b).children].forEach((d,i)=>{if(i>=2)d.remove();else{d.querySelector('.nm').value='';d.querySelector('.pc').value=''}});refresh(b);showOut('ate-out','');showOut('fl-out','')};
+
+/* ───────── ATE Mix ───────── */
+async function fillComps(){const l=await allc(),s=new Set(),el=$('comps');l.filter(e=>!['산','염기','염','금속'].includes(e.g)).forEach(e=>[e.ko,e.en].forEach(x=>{if(x&&!s.has(x)){s.add(x);el.append(new Option(x))}}))}
+init.ate=async()=>{
+ const B=await mod('bridge');await fillComps();
+ $('aadd').onclick=()=>{row('ar').querySelector('.nm').focus();refresh('ar')};$('aclr').onclick=()=>clr('ar');
+ $('ago').onclick=run('ate-out',async()=>{const m=check('ar');if(m)return showOut('ate-out',card(warn([m])));
+  const list=await allc(),it=JSON.parse(rowsVal('ar')),amap={};
+  const so=it.map(([n])=>n).filter(n=>list.some(e=>e.sol.includes(nk(n))));
+  if(so.length)return showOut('ate-out',card(warn([so.join(', ')+': 수용액·제품 명칭입니다. ATE Mix 는 가스 성분 기준이므로 성분명(예: 염화수소)이나 CAS 번호로 입력하세요.'])));
+  it.forEach(([n])=>{const k=nk(n);if(!k)return;const cs=[...new Set(list.filter(e=>e.k.includes(k)&&!e.sol.includes(k)).map(e=>e.c))];if(cs.length==1)amap[n]=cs[0]});
+  const r=JSON.parse(B.ate(JSON.stringify(it),JSON.stringify(Lget('ate:online',{})),JSON.stringify(amap)));if(r.error)return showOut('ate-out',card(warn([r.error])));Lput('ate:online',r.saved);
+  showOut('ate-out',warn(r.notes)+card(r.report.map(([s,t])=>s=='t'||s=='h'?`<h3>${E(t)}</h3>`:`<div class="${s=='m'?'m':''}">${E(t)||'&nbsp;'}</div>`).join('')))})};
+
+/* ───────── 가연성 (gas 패키지가 있는 기기에서만 탭 표시) ───────── */
+init.fl=async()=>{
+ const B=await mod('bridge');
+ try{JSON.parse(B.gases()).forEach(g=>$('gl').append(new Option(g)))}catch(e){}
+ $('fadd').onclick=()=>{row('fr').querySelector('.nm').focus();refresh('fr')};$('fclr').onclick=()=>clr('fr');
+ $('fgo').onclick=run('fl-out',async()=>{const m=check('fr');if(m)return showOut('fl-out',card(warn([m])));
+  const r=JSON.parse(B.flam($('fm').value,rowsVal('fr')));if(r.error)return showOut('fl-out',card(warn([r.error])));
+  showOut('fl-out',card(`<p class="m">${E(r.head)}</p><h3>${E(r.verdict)}</h3><p>${E(r.crit)}</p>${table(['단계','계산'],r.steps)}${warn(r.warn)}`))})};
+
+/* ───────── 검지관 ───────── */
+const CSV=['tube_specs.csv','stock.csv','cas_map.csv'];
+function files(){PY.FS.mkdirTree('/tmp/det');for(const n of CSV){const t=localStorage.getItem('det:'+n);if(t!=null)PY.FS.writeFile('/tmp/det/'+n,t)}}
+init.det=async()=>{
+ const B=await mod('bridge');
+ $('df').onchange=async e=>{const ok=[],bad=[];for(const f of e.target.files){const n=CSV.find(c=>f.name.toLowerCase().startsWith(c.replace('.csv','')));if(!n){bad.push(f.name);continue}
+  const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('euc-kr').decode(b)}
+  try{localStorage.setItem('det:'+n,t);ok.push(n)}catch{bad.push(f.name+' (저장 공간 부족)')}}
+  e.target.value='';
+  const miss=CSV.filter(n=>localStorage.getItem('det:'+n)==null);showOut('dout',card(`저장: ${ok.join(', ')||'없음'}`)+(bad.length?warn(['저장 안 됨: '+bad.join(', ')]):'')+(miss.length?warn(['아직 없는 파일: '+miss.join(', ')]):''))};
+ $('dbf').onchange=e=>run('dout',async()=>{await PY.loadPackage('sqlite3');files();PY.FS.writeFile('/tmp/gastube.db',new Uint8Array(await e.target.files[0].arrayBuffer()));const[n,t]=JSON.parse(B.update_specs());try{localStorage.setItem('det:tube_specs.csv',t)}catch{throw Error('저장 공간이 부족합니다')}e.target.value='';showOut('dout',card(`사양 ${n}건을 갱신했습니다.`))})();
+ $('dgo').onclick=run('dout',async()=>{if(localStorage.getItem('det:tube_specs.csv')==null)throw Error('먼저 데이터를 등록하세요');await PY.loadPackage('sqlite3');files();const r=JSON.parse(B.detector($('dq').value,$('dc').value));
+  showOut('dout',warn(r.warn)+(r.groups.map(g=>card(`<h3>${E(g.name)} <span class="m">${E(g.cas.join(', '))}</span></h3>`+table(['품명번호','측정범위','재고','적합'],g.tubes.map(t=>[t['품명번호'],`${t['측정범위']??''} ${t['측정단위']??''}`,t.lots,{in:'✔ 적합',out:'✖ 범위 밖'}[t.fit]||'-'])))).join('')||card('검색 결과 없음')))})};
+
+/* ───────── 점검 ───────── */
+async function showEnv(){
+ const est=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null,per=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():null;
+ const sw='serviceWorker'in navigator?(await navigator.serviceWorker.getRegistration()?'등록됨':'미등록'):'지원 안 함';
+ const L=[['보안 컨텍스트(https/localhost)',window.isSecureContext],['IndexedDB',!!window.indexedDB],['SHA-256(crypto.subtle)',!!(window.crypto&&crypto.subtle)],['WebAssembly',typeof WebAssembly==='object'],['서비스 워커',sw],
+  ['저장소 영구 보존',per===null?'확인 불가':per?'예':'아니오(브라우저가 필요 시 지울 수 있음)'],['저장소 사용량',est?`${(est.usage/1048576).toFixed(1)} MB / 한도 약 ${(est.quota/1048576).toFixed(0)} MB`:'확인 불가'],['네트워크',navigator.onLine?'온라인':'오프라인'],['브라우저',navigator.userAgent]];
+ $('env').innerHTML=`<table>${L.map(([a,b])=>`<tr><td>${a}</td><td class="${b===true?'ok':b===false?'bad':''}">${b===true?'예':b===false?'아니오':E(b)}</td></tr>`).join('')}</table><p><button class="b" id="pers">영구 보존 요청</button> <span class="m" id="persr"></span></p>`;
+ $('pers').onclick=async()=>{$('persr').textContent=navigator.storage&&navigator.storage.persist?(await navigator.storage.persist()?'허용됨':'허용되지 않음(브라우저 정책)'):'지원 안 함'}}
+const STAMP=/\d{4}-\d\d-\d\d \d\d:\d\d/g;
+$('st').onclick=async()=>{
+ const out=$('sto');out.innerHTML='<span class="m">엔진 기동 중…</span>';const rows=[];
+ try{
+  const t0=performance.now();await engine();const boot=Math.round(performance.now()-t0);
+  const act=await kvGet('active',{});
+  rows.push(['엔진 기동',`Pyodide 로 ${ENGI.files}개 파일 적재`,true,`${ENGI.ms||boot} ms`]);
+  const C=SELFTEST['ct.cas'],A=SELFTEST['ct.ate'],G=SELFTEST['ct.ghs'];
+  if(A&&act['ct.bridge']){const B=await mod('bridge');for(const c of A.cases){const t=performance.now();let got;try{got=B[c.call](...c.args)}catch(e){got='ERR '+e.message}
+    rows.push(['ATE Mix',c.args[0],got.replace(STAMP,'<시각>')===c.expect,Math.round(performance.now()-t)+' ms'])}}
+  if(G){const H=await mod('ghs_glue');for(const c of G.cases){const t=performance.now();let got;try{got=H.py_classify(...c.args)}catch(e){got='ERR '+e.message}
+    rows.push(['GHS 분류',c.args[0].slice(0,70),got===c.expect,Math.round(performance.now()-t)+' ms'])}}
+  if(C&&act['data.cas']){const M=await mod('cas_local');for(const c of C.cases){const r=JSON.parse(M.search(c.args[0],c.args[1]));rows.push(['CAS 검색',c.args.join(' | '),r.length>0,r.length+'건'])}}
+  if(act['data.flam']){const B=await mod('bridge');try{const g=JSON.parse(B.gases());rows.push(['가연성','gases()',g.length>0,g.length+'종'])}catch(e){rows.push(['가연성','gases()',false,'ERR'])}}
+  const bad=rows.filter(r=>!r[2]).length;
+  out.innerHTML=`<div class="banner ${bad?'r':'g'}"><b>${bad?bad+'건 불일치':'모두 일치'}</b> (${rows.length}건)</div><table><tr><th>구분</th><th>내용</th><th>결과</th><th>시간</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td class="m">${E(r[1])}</td><td class="${r[2]?'ok':'bad'}">${r[2]?'일치':'불일치'}</td><td>${E(r[3])}</td></tr>`).join('')}</table>`
+ }catch(e){out.innerHTML=`<div class="banner r">${E(e.message)}</div>`}};
+$('net').onclick=()=>{const ex=performance.getEntriesByType('resource').filter(r=>new URL(r.name).origin!==location.origin);
+ $('neto').innerHTML=ex.length?`<div class="banner r">외부 주소 요청 ${ex.length}건<br>${ex.map(r=>E(r.name)).join('<br>')}</div>`:`<div class="banner g">이 페이지가 불러온 리소스 ${performance.getEntriesByType('resource').length}건 중 외부 주소 요청 없음 (ATE Mix 에서 DB 에 없는 물질을 입력하면 PubChem 요청이 발생할 수 있음)</div>`};
+
+/* ───────── 헤더 상태 ───────── */
+async function refreshHeader(){
+ const act=await kvGet('active',{});const nc=Object.keys(act).filter(i=>i.startsWith('ct.')).length,nd=Object.keys(act).filter(i=>i.startsWith('data.')).length;
+ $('hstat').textContent=`기본 프로그램 v${SHELL_VER} · 기능 패키지 ${nc}개 · 데이터 패키지 ${nd}개 · ${navigator.onLine?'온라인':'오프라인'}`;
+ const tb=await tabsFor();const cur=document.querySelector('nav button.on')?.dataset.k;
+ $('nav').innerHTML=tb.map(([k,t])=>`<button data-k="${k}"${k===cur?' class="on"':''}>${t}</button>`).join('');
+ if(cur&&!tb.some(([k])=>k===cur))open_('pk')}
+
+/* ───────── 시작 ───────── */
+(async()=>{
+ try{await dbp()}catch(e){$('top').innerHTML=`<div class="banner r">브라우저 저장소(IndexedDB)를 열 수 없습니다: ${E(e.message)}</div>`;return}
+ const msg=sessionStorage.getItem('ct-msg');if(msg){sessionStorage.removeItem('ct-msg');$('top').innerHTML=`<div class="banner g">${E(msg)}</div>`}
+ const act=await kvGet('active',{}),tb=sessionStorage.getItem('ct-tab');sessionStorage.removeItem('ct-tab');
+ $('nav').innerHTML=(await tabsFor()).map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('');
+ open_(tb||(Object.keys(act).length?'cas':'pk'));
+ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>0);
+ window.addEventListener('online',refreshHeader);window.addEventListener('offline',refreshHeader)})();
+</script></body></html>

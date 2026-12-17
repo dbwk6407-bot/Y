@@ -1,0 +1,14 @@
+{
+  "name": "ChemToolbox",
+  "short_name": "ChemToolbox",
+  "description": "혼합가스 안전·분석 통합 도구 (패키지 방식). 계산 코드와 DB는 별도 패키지로 이 기기에 등록합니다.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111827",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
