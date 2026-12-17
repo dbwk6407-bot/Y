@@ -424,7 +424,12 @@ async function copyReport(){
 /* ── 시작 ── */
 function boot(){
   const tryStart = () => {
-    if(!window.PY_READY){ setTimeout(tryStart, 150); return; }
+    // 통합 화면 안에서는 바깥 창에 연결된 분류 엔진을 가져다 쓴다
+  if(!window.PY_READY && window.parent!==window && window.parent.PY_READY){
+    ['py_cfg','py_components','py_classify','py_report'].forEach(function(n){ window[n]=window.parent[n]; });
+    window.PY_READY=true;
+  }
+  if(!window.PY_READY){ setTimeout(tryStart, 150); return; }
     CFG = JSON.parse(window.py_cfg());
     COMPS = JSON.parse(window.py_components());
     $('#title').textContent = CFG.title;

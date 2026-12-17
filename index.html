@@ -43,6 +43,7 @@ details.card{padding:14px}
  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 }
 @media(min-width:701px){body{padding-bottom:24px}}
+#gf:not([hidden]){display:block;width:100%;height:calc(100vh - 160px);height:calc(100dvh - 160px);min-height:420px;border:0}
 </style></head><body>
 <header><b>ChemToolbox</b><span id="hstat">기본 프로그램 v…</span></header>
 <nav id="nav"></nav>
@@ -98,7 +99,7 @@ details.card{padding:14px}
 
 <script>
 'use strict';
-const SHELL_VER='2.0.0';
+const SHELL_VER='2.0.1';
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const fmtT=t=>new Date(t).toLocaleString('ko-KR',{hour12:false});
 const Lget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -279,7 +280,7 @@ async function engine(){
   for(const[id,v]of Object.entries(act)){const p=await pkGet(id,v);if(!p)continue;const m=p.manifest;
    if(m.files.some(f=>f.path==='selftest.json')&&m.type==='code')SELFTEST[id]=JSON.parse(p.files['selftest.json'].data);
    for(const f of m.files){if(f.path==='selftest.json'||f.path.toLowerCase().endsWith('.png'))continue;
-    const dest=m.type==='code'?'/home/pyodide/'+f.path
+    const dest=(m.type==='code'||(id!=='data.flam'&&f.path.endsWith('.py')))?'/home/pyodide/'+f.path
       :id==='data.flam'?'/home/pyodide/gascalc/'+f.path
       :`/home/pyodide/data/${id}/${f.path}`;
     PY.FS.mkdirTree(dest.slice(0,dest.lastIndexOf('/')));PY.FS.writeFile(dest,bytesOf(f,p.files[f.path]));nfiles++}}
@@ -305,6 +306,8 @@ async function picMap(){if(PIC)return PIC;PIC={};const act=await kvGet('active',
 
 /* 기존 GHS 화면이 쓰던 window.py_* 호출 규격을 Pyodide 엔진으로 제공 */
 async function installShim(){const G=await mod('ghs_glue');for(const f of['py_cfg','py_components','py_classify','py_report'])window[f]=(...a)=>G[f](...a);
+ // GHS 화면은 항상 최대 5성분 (ATE Mix 가 공용 엔진의 MAX_COMP 를 20 으로 바꿔도 영향 없게)
+ const _cfg=window.py_cfg;window.py_cfg=()=>{const c=JSON.parse(_cfg());c.max=5;return JSON.stringify(c)};
  const pm=await picMap();
  window.__ctPicURLs=pm;
  const _cls=window.py_classify;
