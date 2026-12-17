@@ -116,7 +116,7 @@ summary{cursor:pointer;min-height:32px}
 
 <script>
 'use strict';
-const SHELL_VER='2.0.2';
+const SHELL_VER='2.0.3';
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const fmtT=t=>new Date(t).toLocaleString('ko-KR',{hour12:false});
 const Lget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -455,7 +455,8 @@ init.ate=async()=>{
 /* ───────── 가연성 (gas 패키지가 있는 기기에서만 탭 표시) ───────── */
 init.fl=async()=>{
  const B=await mod('bridge');
- try{JSON.parse(B.gases()).forEach(g=>$('gl').append(new Option(g)))}catch(e){}
+ try{await PY.loadPackage('sqlite3');JSON.parse(B.gases()).forEach(g=>$('gl').append(new Option(g)))}
+ catch(e){showOut('fl-out',card(warn(['가스 목록을 불러오지 못했습니다: '+e.message.trim().split('\n').pop()])))}
  $('fadd').onclick=()=>{row('fr').querySelector('.nm').focus();refresh('fr')};$('fclr').onclick=()=>clr('fr');
  $('fgo').onclick=run('fl-out',async()=>{const m=check('fr');if(m)return showOut('fl-out',card(warn([m])));
   const r=JSON.parse(B.flam($('fm').value,rowsVal('fr')));if(r.error)return showOut('fl-out',card(warn([r.error])));
@@ -496,7 +497,7 @@ $('st').onclick=async()=>{
   if(G){const H=await mod('ghs_glue');for(const c of G.cases){const t=performance.now();let got;try{got=H.py_classify(...c.args)}catch(e){got='ERR '+e.message}
     rows.push(['GHS 분류',c.args[0].slice(0,70),got===c.expect,Math.round(performance.now()-t)+' ms'])}}
   if(C&&act['data.cas']){const M=await mod('cas_local');for(const c of C.cases){const r=JSON.parse(M.search(c.args[0],c.args[1]));rows.push(['CAS 검색',c.args.join(' | '),r.length>0,r.length+'건'])}}
-  if(act['data.flam']){const B=await mod('bridge');try{const g=JSON.parse(B.gases());rows.push(['가연성','gases()',g.length>0,g.length+'종'])}catch(e){rows.push(['가연성','gases()',false,'ERR'])}}
+  if(act['data.flam']){const B=await mod('bridge');try{await PY.loadPackage('sqlite3');const g=JSON.parse(B.gases());rows.push(['가연성','gases()',g.length>0,g.length+'종'])}catch(e){rows.push(['가연성','gases()',false,'ERR'])}}
   const bad=rows.filter(r=>!r[2]).length;
   out.innerHTML=`<div class="banner ${bad?'r':'g'}"><b>${bad?bad+'건 불일치':'모두 일치'}</b> (${rows.length}건)</div><table><tr><th>구분</th><th>내용</th><th>결과</th><th>시간</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td class="m">${E(r[1])}</td><td class="${r[2]?'ok':'bad'}">${r[2]?'일치':'불일치'}</td><td>${E(r[3])}</td></tr>`).join('')}</table>`
  }catch(e){out.innerHTML=`<div class="banner r">${E(e.message)}</div>`}};
