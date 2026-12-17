@@ -1,5 +1,5 @@
 // 기본 프로그램(공개 영역) 오프라인 캐시. 기능·데이터 패키지는 IndexedDB 에서 관리하므로 여기서 다루지 않는다.
-const C = 'ct-shell-2.0.1';
+const C = 'ct-shell-2.0.2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'pyodide/pyodide.js', 'pyodide/pyodide.mjs', 'pyodide/pyodide.asm.js', 'pyodide/pyodide.asm.wasm',
   'pyodide/python_stdlib.zip', 'pyodide/pyodide-lock.json', 'ghs/index.html',
