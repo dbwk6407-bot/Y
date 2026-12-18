@@ -3,6 +3,7 @@
 <title>ChemToolbox</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="vendor/dexie.min.js"></script><!-- Dexie 4.4.7, Apache-2.0, vendor/LICENSE-Dexie.txt -->
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ChemToolbox"><meta name="theme-color" content="#111827">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -76,6 +77,7 @@ summary{cursor:pointer;min-height:32px}
   <button class="b" id="bk">전체 백업 내보내기 (.ctbackup)</button>
   <label class="b">백업 복원<input type="file" id="rs" hidden></label>
   <p class="m">백업에는 현재 사용 중인 모든 패키지와 사용자 데이터(내 목록·검지관 CSV·온라인 조회 저장 등)가 들어 있습니다. 브라우저 저장소가 지워질 때를 대비해 파일로 따로 보관하세요.</p></div>
+ <div class="card"><h3>계산 이력 <span class="m">(이 기기의 IndexedDB 에 저장 · Dexie.js 사용)</span></h3><div id="hist"></div><p><button class="b" id="histclr">이력 비우기</button> <span class="m">계산을 실행하면 자동으로 기록됩니다(최근 500건). 백업 파일에도 함께 저장됩니다.</span></p></div>
  <div class="card"><h3>사용자 데이터 확인</h3>
   <p class="m">패키지를 교체·삭제해도 사용자 데이터는 유지됩니다. 아래에 메모를 저장한 뒤 패키지를 업데이트해 확인할 수 있습니다.</p>
   <div class="row"><input id="memo" class="n" placeholder="사용자 메모(사용자 데이터 저장소)"><button class="b" id="memos">저장</button></div><div id="memoo" class="m"></div></div>
@@ -116,7 +118,7 @@ summary{cursor:pointer;min-height:32px}
 
 <script>
 'use strict';
-const SHELL_VER='2.0.3';
+const SHELL_VER='2.0.4';
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const fmtT=t=>new Date(t).toLocaleString('ko-KR',{hour12:false});
 const Lget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -262,7 +264,8 @@ $('bk').onclick=async()=>{
  const act=await kvGet('active',{}),pk=[];for(const[id,v]of Object.entries(act)){const p=await pkGet(id,v);if(p)pk.push(p)}
  const kv=await kvAll(),user=Object.fromEntries(Object.entries(kv).filter(([k])=>k.startsWith('user:')));
  const legacy={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(LEG_KEYS(k))legacy[k]=localStorage.getItem(k)}
- const o={format:'ctbackup/1',created:new Date().toISOString(),shell:SHELL_VER,active:act,packages:pk,user,legacy};
+ const hist=window.CTH?await CTH.exportAll():[];
+ const o={format:'ctbackup/1',created:new Date().toISOString(),shell:SHELL_VER,active:act,packages:pk,user,legacy,history:hist};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));
  a.download='ChemToolbox_백업_'+new Date().toISOString().slice(0,10)+'.ctbackup';document.body.append(a);a.click();a.remove();await logAdd(`백업 내보내기(패키지 ${pk.length}개)`);showLog()};
 $('rs').onchange=async e=>{
@@ -274,7 +277,15 @@ $('rs').onchange=async e=>{
  for(const k of await pkKeys())await pkDelKey(k);for(const p of j.packages)await pkPut(p);
  await kvSet('active',j.active);await kvSet('prev',{});for(const[k,v]of Object.entries(j.user||{}))await kvSet(k,v);
  for(const[k,v]of Object.entries(j.legacy||{}))try{localStorage.setItem(k,v)}catch{}
+ if(j.history&&window.CTH){await CTH.clear();await CTH.importAll(j.history)}
  await logAdd('백업 복원: '+j.created);again('복원 완료')};
+
+/* ───────── 계산 이력 화면 (Dexie) ───────── */
+async function showHist(){if(!window.CTH){$('hist').innerHTML='<p class="m">이력 저장소를 사용할 수 없습니다.</p>';$('histclr').disabled=true;return}
+ const l=await CTH.list(30);
+ $('hist').innerHTML=l.length?`<div class="scroll"><table><tr><th>시각</th><th>기능</th><th>내용</th></tr>${l.map(x=>`<tr><td class="m">${E(fmtT(x.t))}</td><td>${E(x.kind)}</td><td>${E(x.title)}</td></tr>`).join('')}</table></div>`:'<p class="m">아직 기록이 없습니다. 계산을 실행하면 여기에 쌓입니다.</p>';
+ $('histclr').disabled=!l.length}
+$('histclr').onclick=async()=>{if(!confirm('계산 이력을 모두 지울까요? (패키지·사용자 데이터는 그대로 유지됩니다)'))return;if(window.CTH)await CTH.clear();showHist()};
 
 /* ───────── 사용자 데이터 · 이력 ───────── */
 $('memos').onclick=async()=>{await kvSet('user:memo',$('memo').value);showMemo()};
@@ -350,7 +361,7 @@ async function open_(k){
  $('gear').classList.toggle('on',k==='pk');
  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===k));
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
- if(k==='pk'){showInst();showPlan();showMemo();showLog();showEnv()}
+ if(k==='pk'){showInst();showPlan();showMemo();showLog();showEnv();showHist()}
  if(needs[k]&&await gate(k)&&!opened[k]){opened[k]=1;
   if(k==='ghs'){$('ghs-gate').innerHTML='<div class="banner">분류 엔진 준비 중… (처음에는 몇 초 걸립니다)</div>';
    try{await engine();await installShim();$('gf').src='ghs/index.html';$('gf').hidden=false;$('ghs-gate').innerHTML=''}
@@ -364,7 +375,7 @@ $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)op
 const card=h=>`<div class="card">${h}</div>`,warn=a=>a.map(w=>`<div class="w">${E(w)}</div>`).join('');
 const table=(h,r)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(c=>`<tr>${c.map(x=>`<td>${E(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const ERR=e=>card(warn([String(e&&e.message||e).trim().split('\n').pop()]));
-const run=(out,f)=>async()=>{try{await engine();await new Promise(r=>setTimeout(r,30));await f()}catch(e){showOut(out,ERR(e))}};
+const run=(out,f,hist)=>async()=>{try{await engine();await new Promise(r=>setTimeout(r,30));await f();if(hist&&window.CTH){const h=hist();if(h)CTH.add(h)}}catch(e){showOut(out,ERR(e))}};
 function showOut(id,html){const o=$(id);if(o)o.innerHTML=html}
 
 /* ───────── CAS 조회: 내장 DB(data.cas) 우선, 없으면 PubChem ───────── */
@@ -450,7 +461,8 @@ init.ate=async()=>{
   if(so.length)return showOut('ate-out',card(warn([so.join(', ')+': 수용액·제품 명칭입니다. ATE Mix 는 가스 성분 기준이므로 성분명(예: 염화수소)이나 CAS 번호로 입력하세요.'])));
   it.forEach(([n])=>{const k=nk(n);if(!k)return;const cs=[...new Set(list.filter(e=>e.k.includes(k)&&!e.sol.includes(k)).map(e=>e.c))];if(cs.length==1)amap[n]=cs[0]});
   const r=JSON.parse(B.ate(JSON.stringify(it),JSON.stringify(Lget('ate:online',{})),JSON.stringify(amap)));if(r.error)return showOut('ate-out',card(warn([r.error])));Lput('ate:online',r.saved);
-  showOut('ate-out',warn(r.notes)+card(r.report.map(([s,t])=>s=='t'||s=='h'?`<h3>${E(t)}</h3>`:`<div class="${s=='m'?'m':''}">${E(t)||'&nbsp;'}</div>`).join('')))})};
+  $('ago').dataset.hist=it.map(x=>x[0]).join(' + ');
+  showOut('ate-out',warn(r.notes)+card(r.report.map(([s,t])=>s=='t'||s=='h'?`<h3>${E(t)}</h3>`:`<div class="${s=='m'?'m':''}">${E(t)||'&nbsp;'}</div>`).join('')))},()=>({kind:'ATE Mix',title:$('ago').dataset.hist||''}))};
 
 /* ───────── 가연성 (gas 패키지가 있는 기기에서만 탭 표시) ───────── */
 init.fl=async()=>{
@@ -460,7 +472,7 @@ init.fl=async()=>{
  $('fadd').onclick=()=>{row('fr').querySelector('.nm').focus();refresh('fr')};$('fclr').onclick=()=>clr('fr');
  $('fgo').onclick=run('fl-out',async()=>{const m=check('fr');if(m)return showOut('fl-out',card(warn([m])));
   const r=JSON.parse(B.flam($('fm').value,rowsVal('fr')));if(r.error)return showOut('fl-out',card(warn([r.error])));
-  showOut('fl-out',card(`<p class="m">${E(r.head)}</p><h3>${E(r.verdict)}</h3><p>${E(r.crit)}</p>${table(['단계','계산'],r.steps)}${warn(r.warn)}`))})};
+  showOut('fl-out',card(`<p class="m">${E(r.head)}</p><h3>${E(r.verdict)}</h3><p>${E(r.crit)}</p>${table(['단계','계산'],r.steps)}${warn(r.warn)}`))},()=>({kind:'가연성',title:$('fm').selectedOptions[0]?.textContent||''}))};
 
 /* ───────── 검지관 ───────── */
 const CSV=['tube_specs.csv','stock.csv','cas_map.csv'];
@@ -474,7 +486,7 @@ init.det=async()=>{
   const miss=CSV.filter(n=>localStorage.getItem('det:'+n)==null);showOut('dout',card(`저장: ${ok.join(', ')||'없음'}`)+(bad.length?warn(['저장 안 됨: '+bad.join(', ')]):'')+(miss.length?warn(['아직 없는 파일: '+miss.join(', ')]):''))};
  $('dbf').onchange=e=>run('dout',async()=>{await PY.loadPackage('sqlite3');files();PY.FS.writeFile('/tmp/gastube.db',new Uint8Array(await e.target.files[0].arrayBuffer()));const[n,t]=JSON.parse(B.update_specs());try{localStorage.setItem('det:tube_specs.csv',t)}catch{throw Error('저장 공간이 부족합니다')}e.target.value='';showOut('dout',card(`사양 ${n}건을 갱신했습니다.`))})();
  $('dgo').onclick=run('dout',async()=>{if(localStorage.getItem('det:tube_specs.csv')==null)throw Error('먼저 데이터를 등록하세요');await PY.loadPackage('sqlite3');files();const r=JSON.parse(B.detector($('dq').value,$('dc').value));
-  showOut('dout',warn(r.warn)+(r.groups.map(g=>card(`<h3>${E(g.name)} <span class="m">${E(g.cas.join(', '))}</span></h3>`+table(['품명번호','측정범위','재고','적합'],g.tubes.map(t=>[t['품명번호'],`${t['측정범위']??''} ${t['측정단위']??''}`,t.lots,{in:'✔ 적합',out:'✖ 범위 밖'}[t.fit]||'-'])))).join('')||card('검색 결과 없음')))})};
+  showOut('dout',warn(r.warn)+(r.groups.map(g=>card(`<h3>${E(g.name)} <span class="m">${E(g.cas.join(', '))}</span></h3>`+table(['품명번호','측정범위','재고','적합'],g.tubes.map(t=>[t['품명번호'],`${t['측정범위']??''} ${t['측정단위']??''}`,t.lots,{in:'✔ 적합',out:'✖ 범위 밖'}[t.fit]||'-'])))).join('')||card('검색 결과 없음')))},()=>({kind:'검지관',title:$('dq').value.trim()}))};
 
 /* ───────── 점검 ───────── */
 async function showEnv(){
@@ -512,6 +524,15 @@ async function refreshHeader(){
  $('nav').innerHTML=tb.map(([k,t])=>`<button data-k="${k}"${k===cur?' class="on"':''}>${t}</button>`).join('');
  if(cur&&!tb.some(([k])=>k===cur))open_('pk')}
 
+/* ───────── 서비스 워커 업데이트 안내 ───────── */
+async function watchUpdate(){try{const reg=await navigator.serviceWorker.getRegistration();if(!reg)return;
+ const show=()=>{if($('upd-banner'))return;const b=document.createElement('div');b.id='upd-banner';b.className='banner g';
+  b.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9';
+  b.innerHTML='새 버전이 준비되었습니다. <button class="b p" id="ctupd">새로고침해서 적용</button>';document.body.append(b);
+  $('ctupd').onclick=()=>{sessionStorage.setItem('ct-msg','새 버전을 적용했습니다.');if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');location.reload()}};
+ if(reg.waiting&&navigator.serviceWorker.controller)show();
+ reg.addEventListener('updatefound',()=>{const w=reg.installing;if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)show()})})}catch(e){}}
+
 /* ───────── 시작 ───────── */
 (async()=>{
  $('gear').onclick=()=>open_($('gear').classList.contains('on')?lastTab:'pk');
@@ -520,6 +541,6 @@ async function refreshHeader(){
  const act=await kvGet('active',{}),tb=sessionStorage.getItem('ct-tab');sessionStorage.removeItem('ct-tab');
  $('nav').innerHTML=(await tabsFor()).map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('');
  open_(tb||(Object.keys(act).length?'cas':'pk'));
- if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>0);
+ if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>0);watchUpdate()}
  window.addEventListener('online',refreshHeader);window.addEventListener('offline',refreshHeader)})();
 </script></body></html>
