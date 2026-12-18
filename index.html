@@ -83,6 +83,9 @@ summary{cursor:pointer;min-height:32px}
  #ate-ui:not([hidden]),#fl-ui:not([hidden]){display:grid;grid-template-columns:minmax(380px,5fr) 6fr;gap:16px;align-items:start}
  #ate-ui>.card:first-child,#fl-ui>.card:first-child{position:sticky;top:12px}
 }
+nav.many button{font-size:11.5px;padding:10px 1px}
+@media(min-width:761px){nav.many button{font-size:15px;padding:12px 10px}}
+.gmode[hidden]{display:none!important}
 </style></head><body>
 <header><b>ChemToolbox</b><span id="hstat">기본 프로그램 v…</span><button id="gear" type="button" aria-label="패키지 관리" title="패키지 관리·점검">⚙</button></header>
 <nav id="nav"></nav>
@@ -132,6 +135,33 @@ summary{cursor:pointer;min-height:32px}
   <datalist id="comps"></datalist><div class="cs" id="ar"></div><div class="tot" id="ar_t"></div>
   <div class="acts"><button class="b" id="aadd">+ 성분</button><button class="b" id="aclr">지우기</button><button class="b p" id="ago">계산</button></div></div><div id="ate-out"></div></div></section>
 
+<section id="gas"><div id="gas-gate"></div><div id="gas-ui" hidden>
+ <div class="card">
+  <h3>가스 계산 <span class="m">· 계산 종류를 고르고 성분을 입력합니다</span></h3>
+  <div class="chips" id="gm"></div>
+  <div class="row gmode" data-m="ppm" style="margin-top:10px"><label class="m" for="gunit">환산 방향</label>
+   <select id="gunit"><option value="ppm">ppm → mg/Nm³</option><option value="mg">mg/Nm³ → ppm</option></select></div>
+  <div class="gmode" data-m="charge">
+   <div class="row"><label class="m" for="gv">실린더 용적 L</label><input id="gv" class="c" inputmode="decimal" autocomplete="off">
+    <label class="m" for="gct">충전 온도 ℃</label><input id="gct" class="c" inputmode="decimal" value="25" autocomplete="off"></div>
+   <div class="row"><label class="m" for="gpa">충전 압력</label><input id="gpa" class="c" inputmode="decimal" autocomplete="off">
+    <select id="gpu"><option>MPa</option><option>bar</option><option>kPa</option><option>kgf/cm2</option><option>psi</option></select>
+    <select id="gpk"><option value="abs">절대압</option><option value="gauge">게이지압</option></select></div>
+  </div>
+  <div class="row"><label class="m" for="gt">기준 온도 ℃</label><input id="gt" class="c" inputmode="decimal" value="0" autocomplete="off">
+   <label class="m" for="gp">기준 압력 kPa</label><input id="gp" class="c" inputmode="decimal" value="101.325" autocomplete="off"></div>
+  <div class="chips" id="gpres"></div>
+  <p class="src" id="gbasis"></p>
+  <div class="row gmode" data-m="charge,density,sg"><label class="m" for="gz">압축계수 Z</label>
+   <input id="gz" class="c" inputmode="decimal" placeholder="비우면 이상기체(Z=1)로 계산" autocomplete="off"></div>
+ </div>
+ <div class="card">
+  <p class="m" id="ghint"></p>
+  <datalist id="gasl"></datalist><div class="cs" id="gr"></div><div class="tot" id="gr_t"></div>
+  <div class="acts"><button class="b" id="gadd">+ 성분</button><button class="b" id="gclr">지우기</button><button class="b p" id="ggo">계산</button></div>
+ </div>
+ <div id="gas-out"></div></div></section>
+
 <section id="fl"><div id="fl-gate"></div><div id="fl-ui" hidden>
  <div class="card"><h3>가연성 계산 <span class="m">· 마지막 성분의 농도를 비우면 잔량(바탕가스)</span></h3>
   <p><select id="fm"><option value="calc_flammability_43">4.3 가연성(가연+불활성)</option><option value="calc_lel_45">4.5 연소하한계</option><option value="calc_oxygen_62">6장 산소 포함</option><option value="calc_op_53">5.3 산화력</option></select></p>
@@ -145,7 +175,7 @@ summary{cursor:pointer;min-height:32px}
 
 <script>
 'use strict';
-const SHELL_VER='2.0.5';
+const SHELL_VER='2.0.7';
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const fmtT=t=>new Date(t).toLocaleString('ko-KR',{hour12:false});
 const Lget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -325,10 +355,10 @@ $('rs').onchange=async e=>{
  }catch(err){await logAdd('백업 복원 실패: '+err.message).catch(()=>0);alert('복원 중 오류가 발생했습니다: '+err.message+'\n일부만 복원되었을 수 있으니 같은 백업 파일로 다시 시도해 주세요.')}};
 
 /* ───────── 계산 이력 화면 (Dexie) ───────── */
-const HK=['전체','ATE Mix','GHS 분류','가연성','검지관'],HF={kind:'',n:30};
-const LOADABLE={'ATE Mix':'ate','가연성':'fl','검지관':'det'};
+const HK=['전체','ATE Mix','GHS 분류','가연성','검지관','가스 계산'],HF={kind:'',n:30};
+const LOADABLE={'ATE Mix':'ate','가연성':'fl','검지관':'det','가스 계산':'gas'};
 const rowTxt=rs=>(rs||[]).map(r=>r[0]+(r[1]===''||r[1]==null?' (잔량)':' '+r[1]+'%')).join(' + ');
-const inTxt=x=>{const i=x.input;if(!i)return '';if(Array.isArray(i.rows))return(i.method?i.method+' | ':'')+rowTxt(i.rows);return[i.q,i.conc].filter(Boolean).join(' / ')};
+const inTxt=x=>{const i=x.input;if(!i)return '';if(Array.isArray(i.rows))return(i.method?i.method+' | ':'')+rowTxt(i.rows);if(i.args){const a=i.args,L={T:'온도',P:'압력',V:'용적',Pa:'충전압력',Punit:'단위',Pkind:'압력기준',Z:'Z',stdT:'기준온도',unit:'입력단위'};return((GMODES.find(g=>g[0]===i.mode)||[0,i.mode])[1])+' | '+rowTxt(a.rows||[])+' | '+Object.entries(a).filter(([k,v])=>L[k]&&v!=='').map(([k,v])=>L[k]+'='+v).join(', ')}return[i.q,i.conc].filter(Boolean).join(' / ')};
 const pkTxt=x=>x.pk?Object.entries(x.pk).map(([i,v])=>i+'@'+v).join(', '):'';
 const histItem=x=>{const it=inTxt(x),pk=pkTxt(x),ver=x.shell?'기본 프로그램 v'+x.shell:'';
  return`<div class="hi"><div class="hh"><span class="tag k">${E(x.kind)}</span> <b>${E(x.title)}</b><div class="m">${E(fmtT(x.t))}</div></div>`+
@@ -358,6 +388,12 @@ async function histLoad(id){
  const need=LOADABLE[x.kind];if(!need||![...document.querySelectorAll('nav button')].some(b=>b.dataset.k===need))return alert('이 기능을 사용할 수 없습니다(패키지가 등록되어 있지 않습니다).');
  if(x.kind==='ATE Mix'){fillRows('ar',x.input.rows||[]);showOut('ate-out','')}
  else if(x.kind==='가연성'){if([...$('fm').options].some(o=>o.value===x.input.method))$('fm').value=x.input.method;fillRows('fr',x.input.rows||[]);showOut('fl-out','')}
+ else if(x.kind==='가스 계산'){const a=x.input.args||{},S=(id,v)=>{if(v!=null&&$(id))$(id).value=v};
+  if(GMODES.some(g=>g[0]===x.input.mode))GM=x.input.mode;fillRows('gr',a.rows||[]);
+  if(GM==='ppm'){S('gunit',a.unit);S('gt',a.T);S('gp',a.P)}
+  else if(GM==='charge'){S('gct',a.T);S('gv',a.V);S('gpa',a.Pa);S('gpu',a.Punit);S('gpk',a.Pkind);S('gt',a.stdT);S('gz',a.Z)}
+  else{S('gt',a.T);S('gp',a.P);if(GM!=='cv')S('gz',a.Z)}
+  gMode()}
  else{$('dq').value=x.input.q||'';$('dc').value=x.input.conc||'';showOut('dout','')}
  await open_(need)}
 /* CSV 내보내기: 엑셀에서 한글이 깨지지 않게 UTF-8 BOM 을 붙이고, 수식으로 해석될 수 있는 값은 앞에 ' 를 붙인다 */
@@ -385,7 +421,8 @@ async function showLog(){const l=(await logAll()).slice(-15).reverse();$('log').
 /* ───────── 엔진(Pyodide, 자체 호스팅) : IndexedDB 의 패키지를 가상 파일시스템에 적재 ───────── */
 let PY=null,ENG=null,MODS={},SELFTEST={},ENGI={ms:0,files:0},B={/* 엔진 로드 전 호출 방지용 */};
 const needs={cas:['ct.cas','ct.bridge','data.cas'],det:['ct.detector','ct.bridge'],
-             ate:['ct.ate','ct.bridge','ct.ghs','data.ghs'],fl:['ct.bridge','data.flam'],
+             ate:['ct.ate','ct.bridge','ct.ghs','data.ghs','ct.cas','data.cas'],fl:['ct.bridge','data.flam'],
+             gas:['ct.gas','ct.bridge','data.gas','ct.cas','data.cas'],
              ghs:['ct.ghs','data.ghs']};
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src+' 를 불러오지 못했습니다'));document.head.append(s)})}
 async function engine(){
@@ -404,11 +441,11 @@ async function engine(){
     PY.FS.mkdirTree(dest.slice(0,dest.lastIndexOf('/')));PY.FS.writeFile(dest,bytesOf(f,p.files[f.path]));nfiles++}}
   PY.runPython('import os,sys\nos.chdir("/home/pyodide")\nos.environ["CT_GHS_DATA"]="/home/pyodide/data/data.ghs/ghs_data.json"\nif "/home/pyodide" not in sys.path: sys.path.insert(0,"/home/pyodide")');
   if(act['data.flam'])for(const d of ['','core/','db/'])PY.FS.writeFile(`/home/pyodide/gascalc/${d}__init__.py`,'');
-  try{PY.loadPackage('sqlite3').catch(()=>0)}catch(e){}
+  try{PY.loadPackage('sqlite3').catch(e=>console.warn('sqlite3 사전 적재 실패(필요할 때 다시 시도합니다):',e&&e.message))}catch(e){console.warn(e)}
   ENGI.ms=Math.round(performance.now()-t0);ENGI.files=nfiles;return true})().catch(e=>{ENG=null;PY=null;throw e});   // 실패하면 다음 시도에서 처음부터 다시 기동
  return ENG}
 async function mod(name){
- const key={bridge:'ct.bridge',cas_local:'ct.cas',ghs_glue:'ct.ghs'}[name];
+ const key={bridge:'ct.bridge',cas_local:'ct.cas',ghs_glue:'ct.ghs',gas_calc:'ct.gas'}[name];
  const act=await kvGet('active',{});if(!act[key])throw new Error(`기능 패키지 ${key} 이(가) 등록되지 않았습니다.`);
  await engine();if(!MODS[name])MODS[name]=PY.pyimport(name);return MODS[name]}
 /* GHS 화면이 PY_READY 전에 window.py_* 를 호출해도 오류가 나지 않도록 하는 임시 응답 */
@@ -436,6 +473,7 @@ async function installShim(){const G=await mod('ghs_glue');for(const f of['py_cf
 async function tabsFor(){
  const act=await kvGet('active',{});
  const t=[['cas','CAS 조회'],['det','검지관'],['ate','ATE Mix']];
+ if(act['ct.gas'])t.push(['gas','가스 계산']);
  if(act['data.flam'])t.push(['fl','가연성']);
  t.push(['ghs','GHS 표지']);
  return t}
@@ -519,9 +557,11 @@ init.cas=async()=>{
 const num=v=>{const t=String(v??'').replace(/[%\s,]/g,'');return t===''?null:(isFinite(+t)?+t:NaN)};
 const f6=x=>String(+x.toFixed(6));
 function row(b){const d=document.createElement('div');d.className='cr';
- d.innerHTML=`<input class="nm" placeholder="성분" list="${b=='fr'?'gl':'comps'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><input class="pc" placeholder="%" inputmode="decimal" autocomplete="off"><button type="button" class="x" aria-label="이 성분 삭제" title="삭제">×</button><span class="role"></span>`;
+ d.innerHTML=`<input class="nm" placeholder="성분" list="${b=='fr'?'gl':b=='gr'?'gasl':'comps'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><input class="pc" placeholder="%" inputmode="decimal" autocomplete="off"><button type="button" class="x" aria-label="이 성분 삭제" title="삭제">×</button><span class="role"></span>`;
  $(b).append(d);return d}
 function refresh(b){const rs=[...$(b).children],nm=d=>d.querySelector('.nm').value.trim(),filled=rs.filter(nm),multi=filled.length>=2,last=multi?filled[filled.length-1]:null;
+ if($(b).classList.contains('plain')){rs.forEach(d=>{const pc=d.querySelector('.pc');if(d.dataset.auto){pc.value='';delete d.dataset.auto}pc.readOnly=false;pc.classList.remove('auto','neg');d.querySelector('.role').textContent=''});
+  const t2=$(b+'_t');t2.className='tot';t2.textContent=filled.length?filled.length+'개 성분 — 값의 단위는 위에서 고른 단위입니다.':'';$(b).dataset.err='';return ''}
  let others=0,empty=0,bad=0;
  rs.forEach(d=>{if(d===last)return;const pc=d.querySelector('.pc');
   if(d.dataset.auto){pc.value='';delete d.dataset.auto}pc.readOnly=false;pc.classList.remove('auto','neg');d.querySelector('.role').textContent='';
@@ -535,16 +575,17 @@ function refresh(b){const rs=[...$(b).children],nm=d=>d.querySelector('.nm').val
  else t.textContent=filled.length?'성분을 2개 이상 입력하면 마지막 성분이 잔량으로 자동 계산됩니다.':'';
  $(b).dataset.err=err;return err}
 function check(b){const e=refresh(b),rs=[...$(b).children].filter(d=>d.querySelector('.nm').value.trim());
+ if($(b).classList.contains('plain')){if(!rs.length)return '성분을 입력하세요.';const m0=rs.find(d=>num(d.querySelector('.pc').value)===null);return m0?m0.querySelector('.nm').value.trim()+': 값을 입력하세요.':''}
  if(!rs.length)return '성분을 입력하세요.';if(e)return e;
  if(rs.length>=2){const m=rs.slice(0,-1).find(d=>num(d.querySelector('.pc').value)===null);if(m)return m.querySelector('.nm').value.trim()+': 농도를 입력하세요.'}
  return ''}
 const rowsVal=b=>JSON.stringify([...$(b).children].map(d=>{const n=d.querySelector('.nm'),p=d.querySelector('.pc');return[n.value.trim(),p.readOnly?'':p.value.trim()]}).filter(r=>r[0]));
-for(const b of ['ar','fr']){row(b);row(b);refresh(b);
+for(const b of ['ar','fr','gr']){row(b);row(b);refresh(b);
  $(b).addEventListener('input',()=>refresh(b));
  $(b).addEventListener('click',e=>{const x=e.target.closest('.x');if(!x)return;const d=x.parentNode;if($(b).children.length>2)d.remove();else{d.querySelector('.nm').value='';d.querySelector('.pc').value=''}refresh(b)});
  $(b).addEventListener('keydown',e=>{if(e.key!='Enter')return;const i=[...$(b).querySelectorAll('input')],k=i.indexOf(e.target);e.stopPropagation();e.preventDefault();
-  const n=i.slice(k+1).find(x=>!x.readOnly);if(n)n.focus();else{e.target.blur();$(b=='ar'?'ago':'fgo').click()}})}
-const clr=b=>{[...$(b).children].forEach((d,i)=>{if(i>=2)d.remove();else{d.querySelector('.nm').value='';d.querySelector('.pc').value=''}});refresh(b);showOut('ate-out','');showOut('fl-out','')};
+  const n=i.slice(k+1).find(x=>!x.readOnly);if(n)n.focus();else{e.target.blur();$(b=='ar'?'ago':b=='fr'?'fgo':'ggo').click()}})}
+const clr=b=>{[...$(b).children].forEach((d,i)=>{if(i>=2)d.remove();else{d.querySelector('.nm').value='';d.querySelector('.pc').value=''}});refresh(b);showOut(b=='ar'?'ate-out':b=='fr'?'fl-out':'gas-out','')};
 
 /* ───────── ATE Mix ───────── */
 async function fillComps(){const l=await allc(),s=new Set(),el=$('comps');l.filter(e=>!['산','염기','염','금속'].includes(e.g)).forEach(e=>[e.ko,e.en].forEach(x=>{if(x&&!s.has(x)){s.add(x);el.append(new Option(x))}}))}
@@ -572,6 +613,57 @@ init.fl=async()=>{
   const rows=JSON.parse(rowsVal('fr'));
   return{kind:'가연성',title:($('fm').selectedOptions[0]?.textContent||'')+' — '+rowTxt(rows),input:{method:$('fm').value,rows},
    result:[r.head,r.verdict,r.crit].concat(r.steps.map(s=>s[0]+': '+s[1]),r.warn||[]).join('\n')}})};
+
+/* ───────── 가스 계산 (ppm↔mg/Nm³ · 충전량 · 발열량 · 밀도 · 비중) ───────── */
+let GM='ppm';
+const GMODES=[['ppm','ppm ↔ mg/Nm³'],['charge','충전량'],['cv','발열량'],['density','밀도'],['sg','비중']];
+const gnum=s=>{const t=String(s??'').trim().replace(/,/g,'');return t===''?NaN:+t};
+const gkv=kv=>`<div class="scroll"><table>${kv.map(r=>`<tr><th style="width:42%">${E(r[0])}</th><td><b>${E(r[1])}</b>${r[2]?`<div class="m">${E(r[2])}</div>`:''}</td></tr>`).join('')}</table></div>`;
+const gtab=t=>`<h3>${E(t.title)}</h3><div class="scroll"><table><tr>${t.head.map(h=>`<th>${E(h)}</th>`).join('')}</tr>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${E(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+function gBasis(){
+ const T=gnum($('gt').value),P=gnum($('gp').value);let x='';
+ if(isFinite(T)&&isFinite(P)&&P>0)x=` · 이 기준의 이상기체 몰부피 Vm = ${(8.314462618*(T+273.15)/P).toFixed(4)} L/mol`;
+ $('gbasis').textContent='적용 기준 상태: '+($('gt').value||'?')+' ℃ · '+($('gp').value||'?')+' kPa'+x+' — Nm³ 의 기준은 자료·법규마다 다르므로 계산 전에 위 값을 확인하세요.';
+}
+function gMode(){
+ document.querySelectorAll('#gm button').forEach(b=>b.classList.toggle('on',b.dataset.m===GM));
+ document.querySelectorAll('#gas-ui .gmode').forEach(d=>{d.hidden=d.dataset.m.split(',').indexOf(GM)<0});
+ const plain=GM==='ppm',box=$('gr');box.classList.toggle('plain',plain);
+ [...box.children].forEach(d=>{d.querySelector('.nm').setAttribute('list',plain?'comps':'gasl');d.querySelector('.pc').placeholder=plain?'값':'%'});
+ $('ghint').textContent=plain?'성분 이름과 값을 입력하세요. 물질명·CAS·화학식으로 찾을 수 있으며, 목록에 없어도 화학식만 알면 몰질량을 계산합니다. 이름은 전체를 정확히 입력하세요.'
+  :GM==='charge'?'실린더 용적·충전 압력·충전 온도를 입력하고 성분(또는 혼합가스 조성)을 입력하세요. Z 를 비우면 이상기체로 계산하고 경고를 표시합니다.'
+  :'성분을 2개 이상 넣고 마지막 성분의 농도를 비우면 잔량(100 − 나머지 합계)으로 계산합니다.';
+ refresh('gr');gBasis();showOut('gas-out','');
+}
+init.gas=async()=>{
+ const G0=await mod('gas_calc');let names=[];try{names=JSON.parse(G0.gas_names())}catch(e){console.warn('가스 성분 목록을 불러오지 못했습니다:',e&&e.message)}
+ const dl=$('gasl');dl.innerHTML='';names.forEach(n=>dl.append(new Option(n)));
+ await fillComps();
+ $('gm').innerHTML=GMODES.map(([k,t])=>`<button type="button" data-m="${k}">${t}</button>`).join('');
+ $('gm').onclick=e=>{const b=e.target.closest('button');if(b){GM=b.dataset.m;gMode()}};
+ $('gpres').innerHTML=[0,15,20,25].map(t=>`<button type="button" data-t="${t}">${t} ℃ · 101.325 kPa</button>`).join('');
+ $('gpres').onclick=e=>{const b=e.target.closest('button');if(b){$('gt').value=b.dataset.t;$('gp').value='101.325';gBasis()}};
+ ['gt','gp'].forEach(i=>$(i).addEventListener('input',gBasis));
+ $('gunit').onchange=()=>showOut('gas-out','');
+ $('gadd').onclick=()=>{row('gr');gMode();$('gr').lastElementChild.querySelector('.nm').focus()};
+ $('gclr').onclick=()=>clr('gr');
+ $('ggo').onclick=run('gas-out',async()=>{
+  const G=await mod('gas_calc'),a={mode:GM},rows=JSON.parse(rowsVal('gr'));
+  if(!rows.length)return showOut('gas-out',card(warn(['성분을 입력하세요.'])));
+  a.rows=rows;
+  if(GM==='ppm'){a.unit=$('gunit').value;a.T=$('gt').value.trim();a.P=$('gp').value.trim()}
+  else if(GM==='charge'){a.T=$('gct').value.trim();a.V=$('gv').value.trim();a.Pa=$('gpa').value.trim();
+   a.Punit=$('gpu').value;a.Pkind=$('gpk').value;a.stdT=$('gt').value.trim();a.Z=$('gz').value.trim()}
+  else{a.T=$('gt').value.trim();a.P=$('gp').value.trim();if(GM!=='cv')a.Z=$('gz').value.trim()}
+  const r=JSON.parse(G.gas_calc(JSON.stringify(a)));
+  if(r.error)return showOut('gas-out',card(warn([r.error])));
+  showOut('gas-out',warn(r.warns||[])+card(gkv(r.kv)+(r.tables||[]).map(gtab).join(''))+(r.src?`<p class="src">${E(r.src)}</p>`:''));
+  const nm=GMODES.filter(m=>m[0]===GM)[0][1];
+  return{kind:'가스 계산',title:nm+' — '+(GM==='ppm'?rows.map(x=>x[0]).join(', '):rowTxt(rows)),input:{mode:GM,args:a},
+   result:r.kv.map(x=>x[0]+': '+x[1]).concat((r.tables||[]).map(t=>t.title+'\n'+t.rows.map(w=>'  '+w.join(' | ')).join('\n')),r.warns||[]).join('\n')};
+ });
+ gMode();
+};
 
 /* ───────── 검지관 ───────── */
 const CSV=['tube_specs.csv','stock.csv','cas_map.csv'];
@@ -612,6 +704,9 @@ $('st').onclick=async()=>{
     rows.push(['GHS 분류',c.args[0].slice(0,70),got===c.expect,Math.round(performance.now()-t)+' ms'])}}
   if(C&&act['data.cas']){const M=await mod('cas_local');for(const c of C.cases){const r=JSON.parse(M.search(c.args[0],c.args[1]));rows.push(['CAS 검색',c.args.join(' | '),r.length>0,r.length+'건'])}}
   if(act['data.flam']){const B=await mod('bridge');try{await PY.loadPackage('sqlite3');const g=JSON.parse(B.gases());rows.push(['가연성','gases()',g.length>0,g.length+'종'])}catch(e){rows.push(['가연성','gases()',false,'ERR'])}}
+  const GS=SELFTEST['ct.gas'];
+  if(GS&&act['ct.gas']&&act['data.gas']){const Gc=await mod('gas_calc');for(const c of GS.cases){const t=performance.now();let got;try{got=Gc[c.call](...c.args)}catch(e){got='ERR '+e.message}
+    rows.push(['가스 계산',String(c.args[0]).slice(0,70),got===c.expect,Math.round(performance.now()-t)+' ms'])}}
   const bad=rows.filter(r=>!r[2]).length;
   out.innerHTML=`<div class="banner ${bad?'r':'g'}"><b>${bad?bad+'건 불일치':'모두 일치'}</b> (${rows.length}건)</div><table><tr><th>구분</th><th>내용</th><th>결과</th><th>시간</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td class="m">${E(r[1])}</td><td class="${r[2]?'ok':'bad'}">${r[2]?'일치':'불일치'}</td><td>${E(r[3])}</td></tr>`).join('')}</table>`
  }catch(e){out.innerHTML=`<div class="banner r">${E(e.message)}</div>`}};
@@ -637,6 +732,7 @@ async function refreshHeader(){
  $('hstat').textContent=`기본 프로그램 v${SHELL_VER} · 기능 패키지 ${nc}개 · 데이터 패키지 ${nd}개 · ${navigator.onLine?'온라인':'오프라인'}`;
  const tb=await tabsFor();const cur=document.querySelector('nav button.on')?.dataset.k;
  $('nav').innerHTML=tb.map(([k,t])=>`<button data-k="${k}"${k===cur?' class="on"':''}>${t}</button>`).join('');
+ $('nav').classList.toggle('many',tb.length>5);
  if(cur&&!tb.some(([k])=>k===cur))open_('pk')}
 
 /* ───────── 서비스 워커 업데이트 안내 ───────── */
