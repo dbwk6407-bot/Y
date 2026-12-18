@@ -345,6 +345,7 @@ async function run(){
     if(!d.ok){ $('#out').innerHTML = `<div class="card"><div class="errbox"><b>입력을 확인하세요</b><br>${d.errors.map(esc).join('<br>')}</div></div>`; window.scrollTo({top: 0, behavior:'smooth'}); return; }
     if(d.unknown.length && !confirm(`내장 데이터베이스에 없는 성분 : ${d.unknown.join(', ')}\n\n미등록 성분은 "자료 미상"으로 처리되어 일부 판정이 보류됩니다.\n계속할까요?`)){ $('#out').innerHTML = ''; return; }
     render(d);
+    try{ if(window.parent!==window && window.parent.ctGhsDone) window.parent.ctGhsDone(pl, d); }catch(e){}   // v2.0.5: 계산 이력 기록(부모 화면)
     document.getElementById('out').scrollIntoView({behavior:'smooth', block:'start'});
   }catch(e){
     $('#out').innerHTML = `<div class="card"><div class="errbox">계산 중 오류가 발생했습니다.<br>${esc(e)}</div></div>`;
